@@ -888,19 +888,50 @@ window.UI = (() => {
 
   /* ---------- диалог общего назначения ---------- */
 
+  // Экранирует HTML, затем разворачивает **жирный** в <b>.
+  function formatDialogText(text) {
+    const escaped = escapeHtml(String(text || ""));
+    return escaped.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  }
+
+  // body: string | string[] — строка (один абзац) или массив абзацев.
+  // Поддерживает **жирный** через двойные звёздочки.
+  // buttons: [{ label, primary?, action? }]
   function showDialog(title, body, buttons) {
-    $("dialog-title").textContent = title;
-    $("dialog-body").textContent = body;
-    const root = $("dialog-actions");
-    root.replaceChildren();
-    (buttons || []).forEach(({ label, action, primary = false }) => {
-      const b = document.createElement("button");
-      b.textContent = label;
-      if (primary) b.style.borderColor = "var(--accent)";
-      b.addEventListener("click", () => { $("dialog").close(); if (action) action(); });
-      root.appendChild(b);
+    const dialog = $("dialog");
+    const titleEl = $("dialog-title");
+    const bodyEl = $("dialog-body");
+    const actionsEl = $("dialog-actions");
+    if (!dialog || !titleEl || !bodyEl || !actionsEl) return;
+
+    titleEl.textContent = title || "";
+
+    bodyEl.replaceChildren();
+    const paragraphs = Array.isArray(body) ? body : [String(body || "")];
+    paragraphs.forEach(text => {
+      const p = document.createElement("p");
+      p.innerHTML = formatDialogText(text);
+      bodyEl.appendChild(p);
     });
-    $("dialog").showModal();
+
+    actionsEl.replaceChildren();
+    (buttons || [{ label: "OK", primary: true }]).forEach(cfg => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = cfg.label || "OK";
+      if (cfg.primary) btn.className = "primary";
+      btn.addEventListener("click", () => {
+        dialog.close();
+        if (typeof cfg.action === "function") {
+          try { cfg.action(); } catch (e) { console.warn("showDialog action:", e); }
+        }
+      });
+      actionsEl.appendChild(btn);
+    });
+
+    if (!dialog.open && typeof dialog.showModal === "function") {
+      dialog.showModal();
+    }
   }
 
   /* ---------- чит-диалог ---------- */

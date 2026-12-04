@@ -43,6 +43,15 @@ window.Settings = (() => {
     // Схема. Порядок = порядок рендера в диалоге настроек.
     const SCHEMA = [
         {
+            key: "theme",
+            type: "enum",
+            default: "dark",
+            values: ["dark", "light"],
+            valueLabels: { dark: "Тёмная", light: "Светлая" },
+            label: "Тема оформления",
+            hint: "Тёмная — по умолчанию, светлая — для дневного чтения"
+        },
+        {
             key: "avatar",
             type: "enum",
             default: "hero",
@@ -78,15 +87,6 @@ window.Settings = (() => {
             default: true,
             label: "Отображать действия по ссылке",
             hint: "Дублировать действия по ссылке из текста (например, разговор с персонажем) в списке доступных действий"
-        },
-        {
-            key: "theme",
-            type: "enum",
-            default: "dark",
-            values: ["dark", "light"],
-            valueLabels: { dark: "Тёмная", light: "Светлая" },
-            label: "Тема оформления",
-            hint: "Тёмная — по умолчанию, светлая — для дневного чтения"
         }
     ];
 

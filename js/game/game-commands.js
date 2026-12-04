@@ -364,7 +364,7 @@ window.Game = window.Game || {};
       infoEntries: Game.getInfo()
     };
   }
-  
+
   function validateSnapshot(snapshot) {
     if (!snapshot || typeof snapshot !== "object") return { ok: false, reason: "format" };
     if (snapshot.version !== SAVE_VERSION) return { ok: false, reason: "version" };
@@ -586,9 +586,13 @@ window.Game = window.Game || {};
   /* ---------- справка ---------- */
 
   function showHelp() {
+    const help = GAME_DATA.help || {
+      title: "Справка",
+      body: ["Справка недоступна."]
+    };
     UI.showDialog(
-      "Справка",
-      "Выбирай действия в центральном окне. Серые действия пока недоступны: обычно не выполнены условия или не хватает предмета. В правом окне — персонаж и вкладки с заданиями и инвентарём. В инвентаре можно фильтровать предметы по типу. Сохранение хранится в localStorage этого браузера. Кнопки «Экспорт в файл» и «Импорт из файла» позволяют сохранить прогресс в файл и загрузить его обратно. Кнопка «Тема» переключает оформление между тёмным и светлым. В «Настройках» можно отключить потребности — тогда голод, жажда, усталость, выносливость и настроение перестают влиять на игру.",
+      help.title,
+      help.body,
       [{ label: "Понятно", primary: true }]
     );
   }
@@ -603,12 +607,34 @@ window.Game = window.Game || {};
         Game.clearInfo();
         UI.hideMainMenu();
         Game.render();
-        // Принудительно показываем настройки при старте новой игры.
-        // Игрок видит их поверх игры и может сразу отключить потребности,
-        // если ещё не сделал этого. Изменения применяются на лету.
+
+        const intro = GAME_DATA.intro || {
+          title: "Добро пожаловать",
+          body: ["Добро пожаловать!"]
+        };
+
+        // Сначала настройки, после «Готово» — приветствие.
+        const showIntro = () => {
+          UI.showDialog(intro.title, intro.body, [
+            { label: "Начать", primary: true }
+          ]);
+        };
+
         if (typeof UI.openSettingsDialog === "function") {
-          UI.openSettingsDialog();
+          const dlg = document.getElementById("settings-dialog");
+          if (dlg) {
+            const onceClose = () => {
+              dlg.removeEventListener("close", onceClose);
+              showIntro();
+            };
+            dlg.addEventListener("close", onceClose);
+            UI.openSettingsDialog();
+            return;
+          }
         }
+
+        // Фолбэк: если диалога настроек нет — сразу приветствие.
+        showIntro();
       },
       onLoad: () => {
         const result = Save.read();

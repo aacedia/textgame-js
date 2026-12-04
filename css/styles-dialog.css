@@ -32,7 +32,25 @@ dialog::backdrop {
 
 .dialogbody {
   padding: 16px;
-  color: var(--muted);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.55;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.dialogbody p {
+  margin: 0 0 12px;
+}
+
+.dialogbody b,
+.dialogbody strong {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.dialogbody p:last-child {
+  margin-bottom: 0;
 }
 
 .dialogactions {
@@ -45,6 +63,19 @@ dialog::backdrop {
 .dialogactions button {
   min-width: 90px;
   text-align: center;
+}
+
+/* Акцентная кнопка (primary). В showDialog помечается классом .primary. */
+.dialogactions button.primary {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.dialogactions button.primary:hover:not(:disabled) {
+  background: var(--accent-3);
+  border-color: var(--accent-3);
 }
 
 /* ---------- Оверлей «Игра окончена» ---------- */
@@ -265,7 +296,6 @@ dialog::backdrop {
   font-size: 11px;
 }
 
-
 /* ---------- Настройки игры ---------- */
 
 .settings-body {
@@ -320,7 +350,7 @@ dialog::backdrop {
   color: var(--muted);
 }
 
-/* Строка настроек, в которой контрол идёт под подписью (имя персонажа). */
+/* Строка настроек, в которой контрол идёт под подписью (имя, enum). */
 .settings-row--stack {
   flex-direction: column;
   align-items: stretch;
