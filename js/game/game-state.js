@@ -24,9 +24,9 @@ window.Game = window.Game || {};
   // Читает глобальные настройки игры. Если Save недоступен —
   // возвращает дефолт (потребности выключены).
   function readSettingsSafe() {
-    if (typeof Save !== "undefined" && Save && typeof Save.readSettings === "function") {
+    if (window.Settings && typeof window.Settings.read === "function") {
       try {
-        const s = Save.readSettings();
+        const s = window.Settings.read();
         return {
           needsEnabled: s.needsEnabled === true,
           playerName: typeof s.playerName === "string" ? s.playerName : "",

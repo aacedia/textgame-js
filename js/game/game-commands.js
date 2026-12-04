@@ -133,7 +133,7 @@ window.Game = window.Game || {};
 
   // Применяет настройки к текущей игре.
   // Вызывается из ui-core.js при каждом изменении чекбоксов в меню «Настройки».
-  // Сохранение в localStorage делает сам UI (Save.writeSettings), здесь —
+  // Сохранение в localStorage делает сам UI (Settings.write), здесь —
   // только реакция на изменение state и перерисовка.
   function applySettings(settings) {
     const current = Game.getState();
@@ -364,7 +364,7 @@ window.Game = window.Game || {};
       infoEntries: Game.getInfo()
     };
   }
-
+  
   function validateSnapshot(snapshot) {
     if (!snapshot || typeof snapshot !== "object") return { ok: false, reason: "format" };
     if (snapshot.version !== SAVE_VERSION) return { ok: false, reason: "version" };
@@ -389,24 +389,19 @@ window.Game = window.Game || {};
 
     // Настройки: если поля нет в снимке — берём текущую глобальную настройку.
     // Явные значения из снимка сохраняем (снимок самодостаточен).
+    const settings = (window.Settings && typeof window.Settings.read === "function")
+      ? window.Settings.read()
+      : {};
+
     if (typeof merged.needsEnabled !== "boolean") {
-      const settings = (typeof Save.readSettings === "function")
-        ? Save.readSettings()
-        : { needsEnabled: false };
       merged.needsEnabled = settings.needsEnabled === true;
     }
 
     if (typeof merged.showLinkActions !== "boolean") {
-      const settings = (typeof Save.readSettings === "function")
-        ? Save.readSettings()
-        : { showLinkActions: true };
       merged.showLinkActions = settings.showLinkActions !== false;
     }
 
     if (typeof merged.playerName !== "string") {
-      const settings = (typeof Save.readSettings === "function")
-        ? Save.readSettings()
-        : { playerName: "" };
       merged.playerName = typeof settings.playerName === "string" ? settings.playerName : "";
     }
     merged.playerName = merged.playerName.trim().slice(0, 40);
@@ -418,9 +413,6 @@ window.Game = window.Game || {};
     const isAvatarValid = validAvatar && typeof merged.avatar === "string"
       && validAvatar(merged.avatar).id === merged.avatar;
     if (!isAvatarValid) {
-      const settings = (typeof Save.readSettings === "function")
-        ? Save.readSettings()
-        : { avatar: "hero" };
       merged.avatar = validAvatar
         ? validAvatar(settings.avatar || "hero").id
         : "hero";

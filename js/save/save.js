@@ -15,11 +15,8 @@
     Save.writeTheme(theme) -> { ok: true } | { ok: false, error }
     Save.THEME_KEY         -> string
 
-  Настройки игры хранятся отдельно от игрового сохранения
-  (глобальные для браузера, применяются к любой новой игре):
-    Save.readSettings()        -> { needsEnabled: boolean, ... }
-    Save.writeSettings(settings) -> { ok: true } | { ok: false, error }
-    Save.SETTINGS_KEY          -> string
+  Настройки игры живут в отдельном модуле Settings (js/settings/settings.js).
+  Save про них ничего не знает.
 
   Файлы: экспорт/импорт
     Save.download(snapshot, filename)  -> { ok: true } | { ok: false, error }
@@ -32,7 +29,6 @@ window.Save = (() => {
 
   const SAVE_KEY = "text-adventure-save-v2";
   const THEME_KEY = "textgame-theme";
-  const SETTINGS_KEY = "textgame-settings";
 
   /* ---------- localStorage: игровое сохранение ---------- */
 
@@ -102,21 +98,6 @@ window.Save = (() => {
     } catch (e) {
       return { ok: false, error: "unknown", cause: e };
     }
-  }
-
-  /* ---------- localStorage: настройки игры ---------- */
-
-  // Обратная совместимость: настройки теперь живут в Settings.
-  // Оставляем тонкие обёртки, чтобы не править все вызовы сразу.
-  function readSettings() {
-    if (window.Settings) return window.Settings.read();
-    // Фолбэк, если Settings не загружен (переупорядочили скрипты).
-    return { needsEnabled: false, scrollClickEnabled: false, showLinkActions: true, avatar: "hero", playerName: "" };
-  }
-
-  function writeSettings(settings) {
-    if (window.Settings) return window.Settings.write(settings);
-    return { ok: false, error: "unknown" };
   }
 
   /* ---------- файл: экспорт / импорт ---------- */
@@ -196,8 +177,7 @@ window.Save = (() => {
   return {
     write, read, clear, exists,
     readTheme, writeTheme,
-    readSettings, writeSettings,
     download, readFile, pickFile, defaultFilename,
-    SAVE_KEY, THEME_KEY, SETTINGS_KEY
+    SAVE_KEY, THEME_KEY
   };
 })();

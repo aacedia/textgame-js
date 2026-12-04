@@ -11,7 +11,7 @@
 
   Правила:
     - срабатывает только при включённой настройке
-      Save.readSettings().scrollClickEnabled === true;
+      Settings.read().scrollClickEnabled === true;
     - один клик на один жест колеса, пауза 300 мс;
     - не срабатывает при Ctrl/Shift/Alt/Meta (это зум/горизонтальный скролл);
     - игнорирует :disabled и aria-disabled="true";
@@ -31,11 +31,11 @@
     function isScrollClickEnabled() {
         // Настройка читается из localStorage на каждом событии.
         // Если Save недоступен или настройки нет — считаем, что выключено.
-        if (typeof window.Save === "undefined" || typeof window.Save.readSettings !== "function") {
+        if (typeof window.Settings === "undefined") {
             return false;
         }
         try {
-            return window.Save.readSettings().scrollClickEnabled === true;
+            return window.Settings.read().scrollClickEnabled === true;
         } catch (e) {
             return false;
         }
