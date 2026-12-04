@@ -138,25 +138,12 @@ window.Game = window.Game || {};
   function applySettings(settings) {
     const current = Game.getState();
     if (!current) return;
-
-    const needsEnabled = !(settings && settings.needsEnabled === false);
-    const needsChanged = current.needsEnabled !== needsEnabled;
-
-    const nextPlayerName = (settings && typeof settings.playerName === "string")
-      ? settings.playerName.trim().slice(0, 40)
-      : "";
-    const playerNameChanged = (current.playerName || "") !== nextPlayerName;
-
-    // Действия по ссылке — UI-настройка, но она влияет на VM (actions),
-    // поэтому нужно перерисовать. В state её не кладём.
-    const showLinkActions = !(settings && settings.showLinkActions === false);
-    const showLinkChanged = current.showLinkActions !== showLinkActions;
-
-    if (!needsChanged && !playerNameChanged && !showLinkChanged) return;
+    const s = settings || {};
 
     const patch = {};
 
-    if (needsChanged) {
+    const needsEnabled = s.needsEnabled === true;
+    if (current.needsEnabled !== needsEnabled) {
       patch.needsEnabled = needsEnabled;
       if (!needsEnabled) {
         const staminaMax = Number(current.variables.staminaMax ?? GAME_DATA.staminaMax ?? 100);
@@ -172,13 +159,22 @@ window.Game = window.Game || {};
       }
     }
 
-    if (playerNameChanged) {
-      patch.playerName = nextPlayerName;
+    const playerName = typeof s.playerName === "string" ? s.playerName.trim().slice(0, 40) : "";
+    if ((current.playerName || "") !== playerName) {
+      patch.playerName = playerName;
     }
 
-    if (showLinkChanged) {
+    const showLinkActions = s.showLinkActions !== false;
+    if (current.showLinkActions !== showLinkActions) {
       patch.showLinkActions = showLinkActions;
     }
+
+    const avatar = (window.Settings && s.avatar && window.Settings.findAvatar(s.avatar).id) || "hero";
+    if ((current.avatar || "hero") !== avatar) {
+      patch.avatar = avatar;
+    }
+
+    if (Object.keys(patch).length === 0) return;
 
     Game.patchState(patch);
     Game.render();
@@ -384,8 +380,6 @@ window.Game = window.Game || {};
     merged.flags = Object.assign({}, base.flags, merged.flags || {});
     merged.variables = Object.assign({}, base.variables, merged.variables || {});
 
-    // Старые сохранения могут не содержать healthMax — подставляем стартовый максимум,
-    // чтобы прокачка здоровья работала от 50, а не от 0.
     if (merged.variables.healthMax == null) {
       merged.variables.healthMax = base.variables.healthMax ?? 50;
     }
@@ -393,10 +387,8 @@ window.Game = window.Game || {};
       merged.variables.health = base.variables.health ?? 50;
     }
 
-    // Настройка «потребности»: если в снимке её нет (старое сохранение
-    // или снимок из доработанной версии), берём текущую глобальную настройку
-    // из localStorage. Явное false в снимке сохраняем как есть — снимок
-    // самодостаточен.
+    // Настройки: если поля нет в снимке — берём текущую глобальную настройку.
+    // Явные значения из снимка сохраняем (снимок самодостаточен).
     if (typeof merged.needsEnabled !== "boolean") {
       const settings = (typeof Save.readSettings === "function")
         ? Save.readSettings()
@@ -404,26 +396,34 @@ window.Game = window.Game || {};
       merged.needsEnabled = settings.needsEnabled === true;
     }
 
-    // Имя персонажа: если в снимке его нет — подставляем текущую
-    // глобальную настройку. Пустая строка — валидное значение
-    // («использовать имя по умолчанию»), поэтому проверяем тип.
+    if (typeof merged.showLinkActions !== "boolean") {
+      const settings = (typeof Save.readSettings === "function")
+        ? Save.readSettings()
+        : { showLinkActions: true };
+      merged.showLinkActions = settings.showLinkActions !== false;
+    }
+
     if (typeof merged.playerName !== "string") {
       const settings = (typeof Save.readSettings === "function")
         ? Save.readSettings()
         : { playerName: "" };
       merged.playerName = typeof settings.playerName === "string" ? settings.playerName : "";
     }
-    // Обрезаем на всякий случай (защита от ручной правки снимка).
     merged.playerName = merged.playerName.trim().slice(0, 40);
 
-    // Настройка «действия по ссылке»: если в снимке её нет (старое
-    // сохранение), подставляем текущую глобальную настройку.
-    // Явное false в снимке сохраняем как есть.
-    if (typeof merged.showLinkActions !== "boolean") {
+    // Аватар: id из списка Settings.AVATARS. Невалидный → глобальная настройка.
+    const validAvatar = (window.Settings && typeof window.Settings.findAvatar === "function")
+      ? window.Settings.findAvatar
+      : null;
+    const isAvatarValid = validAvatar && typeof merged.avatar === "string"
+      && validAvatar(merged.avatar).id === merged.avatar;
+    if (!isAvatarValid) {
       const settings = (typeof Save.readSettings === "function")
         ? Save.readSettings()
-        : { showLinkActions: true };
-      merged.showLinkActions = settings.showLinkActions !== false;
+        : { avatar: "hero" };
+      merged.avatar = validAvatar
+        ? validAvatar(settings.avatar || "hero").id
+        : "hero";
     }
 
     if (!VALID_TABS.includes(merged.uiTab)) {
@@ -433,7 +433,7 @@ window.Game = window.Game || {};
       merged.inventoryFilter = "all";
     }
 
-    // Закрываем диалог при загрузке — состояние диалога не сохраняем.
+    // Диалог не сохраняем — при загрузке он закрыт.
     merged.dialogue = null;
 
     const logs = Array.isArray(snapshot.logEntries)

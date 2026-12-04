@@ -479,8 +479,6 @@ window.Game = window.Game || {};
     const moodMax = GAME_DATA.moodMax ?? 100;
     const needsEnabled = state.needsEnabled !== false;
 
-    // direction: "high" — плохо при высоких значениях (потребности);
-    //            "low"  — плохо при низких значениях (health, stamina, mood).
     function level(value, direction) {
       if (direction === "high") {
         if (value >= 100) return "critical";
@@ -500,13 +498,10 @@ window.Game = window.Game || {};
     const fatigue = v.fatigue ?? 0;
     const mood = v.mood ?? 0;
     const staminaMax = v.staminaMax ?? GAME_DATA.staminaMax ?? 100;
-    // Максимум здоровья может расти (тренировки в парке), поэтому берём его
-    // из состояния, а GAME_DATA.healthMax — только фолбэк.
     const healthMax = v.healthMax ?? GAME_DATA.healthMax ?? 100;
 
     const bars = [];
 
-    // Здоровье — показываем всегда (это про гейм-овер).
     bars.push({
       key: "health", label: "Здоровье",
       value: health, max: healthMax, color: "health",
@@ -514,7 +509,6 @@ window.Game = window.Game || {};
       tooltip: "При 0 — конец игры. Восстанавливается сном. Максимум можно повысить, катаясь на роликах в парке."
     });
 
-    // Остальные бары — только при включённых потребностях.
     if (needsEnabled) {
       bars.push(
         {
@@ -550,15 +544,21 @@ window.Game = window.Game || {};
       );
     }
 
-    // Имя: пользовательское из настроек, иначе — из GAME_DATA.character.name,
-    // иначе — «Студент». trim() убирает случайные пробелы по краям.
+    // Имя: пользовательское из настроек, иначе — из GAME_DATA, иначе «Студент».
     const customName = typeof state.playerName === "string" ? state.playerName.trim() : "";
     const displayName = customName || ch.name || "Студент";
 
+    // Аватар: пользовательский из настроек (по id), иначе — из GAME_DATA.
+    let avatar = ch.avatar || "";
+    if (state.avatar && window.Settings && typeof window.Settings.avatarSrc === "function") {
+      const src = window.Settings.avatarSrc(state.avatar);
+      if (src) avatar = src;
+    }
+
     return {
       name: displayName,
-      avatar: ch.avatar || "",
-      avatarAlt: ch.avatarAlt || "",
+      avatar,
+      avatarAlt: ch.avatarAlt || displayName,
       description: ch.description || "",
       bars
     };

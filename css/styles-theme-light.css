@@ -279,3 +279,7 @@
 :root[data-theme="light"] .settings-input {
   background: var(--panel);
 }
+
+:root[data-theme="light"] .settings-select {
+  background: var(--panel);
+}

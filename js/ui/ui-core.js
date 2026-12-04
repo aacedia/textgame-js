@@ -168,32 +168,23 @@ window.UI = (() => {
 
   /* ---------- настройки игры ---------- */
 
+  /* ---------- настройки игры ---------- */
+
   function readSettingsSafe() {
-    if (typeof window.Save !== "undefined" && typeof window.Save.readSettings === "function") {
-      const s = window.Save.readSettings();
-      return {
-        needsEnabled: s.needsEnabled === true,
-        scrollClickEnabled: s.scrollClickEnabled === true,
-        playerName: typeof s.playerName === "string" ? s.playerName : "",
-        showLinkActions: s.showLinkActions !== false
-      };
-    }
+    if (window.Settings) return window.Settings.read();
     return {
       needsEnabled: false,
       scrollClickEnabled: false,
-      playerName: "",
-      showLinkActions: true
+      showLinkActions: true,
+      avatar: "hero",
+      playerName: ""
     };
   }
 
   function writeSettingsSafe(settings) {
-    if (typeof window.Save !== "undefined" && typeof window.Save.writeSettings === "function") {
-      window.Save.writeSettings(settings);
-    }
+    if (window.Settings) window.Settings.write(settings);
   }
 
-  // Применяет настройки к текущей игре (через Game, если он есть).
-  // Game.applySettings зарегистрирован в game-commands.js.
   function applySettingsNow(settings) {
     writeSettingsSafe(settings);
     if (typeof Game !== "undefined" && typeof Game.applySettings === "function") {
@@ -205,66 +196,137 @@ window.UI = (() => {
     }
   }
 
-  // Открывает модальный диалог настроек.
-  // Все изменения применяются сразу (onchange чекбоксов, oninput имени с debounce).
+  // Строит один виджет настройки по описанию из Settings.SCHEMA.
+  function buildSettingWidget(field, value, onChange) {
+    const row = document.createElement("label");
+    row.className = "settings-row";
+    if (field.type === "string" || field.type === "enum") {
+      row.classList.add("settings-row--stack");
+    }
+
+    if (field.type === "boolean") {
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.id = "settings-" + field.key;
+      cb.checked = value === true;
+      cb.addEventListener("change", () => onChange(field.key, cb.checked));
+
+      const text = document.createElement("span");
+      text.className = "settings-text";
+      text.innerHTML =
+        `<span class="settings-label">${escapeHtml(field.label)}</span>` +
+        (field.hint ? `<span class="settings-hint">${escapeHtml(field.hint)}</span>` : "");
+
+      row.appendChild(cb);
+      row.appendChild(text);
+      return row;
+    }
+
+    if (field.type === "string") {
+      const text = document.createElement("span");
+      text.className = "settings-text";
+      text.innerHTML =
+        `<span class="settings-label">${escapeHtml(field.label)}</span>` +
+        (field.hint ? `<span class="settings-hint">${escapeHtml(field.hint)}</span>` : "");
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.id = "settings-" + field.key;
+      input.className = "settings-input";
+      input.value = value || "";
+      input.maxLength = field.maxLength || 40;
+      input.autocomplete = "off";
+      input.placeholder = "Например, Акира";
+
+      let timer = null;
+      input.addEventListener("input", () => {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          timer = null;
+          onChange(field.key, input.value);
+        }, 250);
+      });
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (timer) { clearTimeout(timer); timer = null; }
+          onChange(field.key, input.value);
+        }
+      });
+
+      row.appendChild(text);
+      row.appendChild(input);
+      return row;
+    }
+
+    if (field.type === "enum") {
+      const text = document.createElement("span");
+      text.className = "settings-text";
+      text.innerHTML =
+        `<span class="settings-label">${escapeHtml(field.label)}</span>` +
+        (field.hint ? `<span class="settings-hint">${escapeHtml(field.hint)}</span>` : "");
+
+      const select = document.createElement("select");
+      select.id = "settings-" + field.key;
+      select.className = "settings-select";
+
+      if (field.key === "avatar" && window.Settings) {
+        window.Settings.AVATARS.forEach(a => {
+          const opt = document.createElement("option");
+          opt.value = a.id;
+          opt.textContent = a.label;
+          select.appendChild(opt);
+        });
+      } else {
+        (field.values || []).forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v;
+          opt.textContent = v;
+          select.appendChild(opt);
+        });
+      }
+
+      select.value = value || field.default;
+      select.addEventListener("change", () => onChange(field.key, select.value));
+
+      row.appendChild(text);
+      row.appendChild(select);
+      return row;
+    }
+
+    // Неизвестный тип — не рендерим.
+    return null;
+  }
+
   function openSettingsDialog() {
     const dlg = $("settings-dialog");
-    if (!dlg) {
-      console.warn("ui-core.js: #settings-dialog не найден.");
+    const body = $("settings-body");
+    if (!dlg || !body) {
+      console.warn("ui-core.js: #settings-dialog / #settings-body не найдены.");
       return;
     }
 
-    const cbNeeds = $("settings-needs");
-    const cbScroll = $("settings-scroll-click");
-    const cbLink = $("settings-show-link-actions");
-    const inputName = $("settings-player-name");
     const current = readSettingsSafe();
 
-    if (cbNeeds) cbNeeds.checked = current.needsEnabled === true;
-    if (cbScroll) cbScroll.checked = current.scrollClickEnabled === true;
-    if (cbLink) cbLink.checked = current.showLinkActions !== false;
-    if (inputName) inputName.value = current.playerName;
+    // Полная перерисовка тела диалога по схеме.
+    body.replaceChildren();
+    const schema = (window.Settings && Array.isArray(window.Settings.SCHEMA))
+      ? window.Settings.SCHEMA
+      : [];
 
-    let nameTimer = null;
-
-    const persistAndApply = () => {
-      const settings = {
-        needsEnabled: !!(cbNeeds && cbNeeds.checked),
-        scrollClickEnabled: !!(cbScroll && cbScroll.checked),
-        showLinkActions: !!(cbLink && cbLink.checked),
-        playerName: inputName ? String(inputName.value || "") : ""
-      };
-      applySettingsNow(settings);
+    const onChange = (key, value) => {
+      const next = { ...readSettingsSafe(), [key]: value };
+      applySettingsNow(next);
     };
 
-    // onchange/oninput, а не addEventListener: повторный open не плодит слушателей.
-    if (cbNeeds) cbNeeds.onchange = persistAndApply;
-    if (cbScroll) cbScroll.onchange = persistAndApply;
-    if (cbLink) cbLink.onchange = persistAndApply;
-
-    if (inputName) {
-      inputName.oninput = () => {
-        if (nameTimer) clearTimeout(nameTimer);
-        nameTimer = setTimeout(() => {
-          nameTimer = null;
-          persistAndApply();
-        }, 250);
-      };
-      inputName.onkeydown = (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          if (nameTimer) { clearTimeout(nameTimer); nameTimer = null; }
-          persistAndApply();
-        }
-      };
-    }
+    schema.forEach(field => {
+      const widget = buildSettingWidget(field, current[field.key], onChange);
+      if (widget) body.appendChild(widget);
+    });
 
     const closeBtn = $("settings-close");
     if (closeBtn) {
-      closeBtn.onclick = () => {
-        if (nameTimer) { clearTimeout(nameTimer); nameTimer = null; }
-        closeSettingsDialog();
-      };
+      closeBtn.onclick = () => closeSettingsDialog();
     }
 
     if (typeof dlg.showModal === "function") {

@@ -69,7 +69,7 @@
               <span class="locname" id="location-name"></span>
               <button type="button" class="drawer-toggle drawer-toggle--avatar" id="toggle-side-right"
                 aria-label="Персонаж">
-                <img id="toggle-side-right-avatar" src="assets/images/characters/hero.png" alt="">
+                <img id="toggle-side-right-avatar" src="assets/images/characters/hero.jpg" alt="">
               </button>
             </div>
             <div class="location-notice" id="location-notice" hidden></div>
@@ -143,40 +143,7 @@
   </dialog>
   <dialog id="settings-dialog">
     <div class="dialoghead">Настройки</div>
-    <div class="dialogbody settings-body">
-      <label class="settings-row">
-        <input type="checkbox" id="settings-needs">
-        <span class="settings-text">
-          <span class="settings-label">Потребности</span>
-          <span class="settings-hint">Голод, жажда, усталость, выносливость, настроение и их влияние на игру</span>
-        </span>
-      </label>
-      <label class="settings-row">
-        <input type="checkbox" id="settings-scroll-click">
-        <span class="settings-text">
-          <span class="settings-label">Прокрутка вниз колёсиком = левый клик</span>
-          <span class="settings-hint">Крутите колесо над действием или ссылкой — сработает как нажатие левой кнопкой
-            мыши</span>
-        </span>
-      </label>
-      <label class="settings-row">
-        <input type="checkbox" id="settings-show-link-actions">
-        <span class="settings-text">
-          <span class="settings-label">Отображать действия по ссылке</span>
-          <span class="settings-hint">Дублировать действия по ссылке из текста (например, разговор с персонажем) в
-            списке доступных действий</span>
-        </span>
-      </label>
-      <label class="settings-row settings-row--stack">
-        <span class="settings-text">
-          <span class="settings-label">Имя персонажа</span>
-          <span class="settings-hint">Отображается под аватаром в окне персонажа. Пусто — используется имя по
-            умолчанию.</span>
-        </span>
-        <input type="text" id="settings-player-name" class="settings-input" maxlength="40" autocomplete="off"
-          placeholder="Например, Акира">
-      </label>
-    </div>
+    <div class="dialogbody settings-body" id="settings-body"></div>
     <div class="dialogactions">
       <button id="settings-close" class="primary">Готово</button>
     </div>
@@ -232,6 +199,7 @@
   <script src="js/data/locations/shop.js"></script>
   <script src="js/data/locations/university.js"></script>
   <script src="js/data/data-validation.js"></script>
+  <script src="js/settings/settings.js"></script>
   <script src="js/rules/rules.js"></script>
   <script src="js/rules/rules-conditions.js"></script>
   <script src="js/rules/rules-effects.js"></script>

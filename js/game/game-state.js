@@ -45,10 +45,11 @@ window.Game = window.Game || {};
     if (!base.streakAction) base.streakAction = null;
     if (base.streakCount == null) base.streakCount = 0;
 
-    const settings = readSettingsSafe();
-    base.needsEnabled = settings.needsEnabled === true;
-    base.playerName = settings.playerName;
-    base.showLinkActions = settings.showLinkActions !== false;
+    const s = (window.Settings) ? window.Settings.read() : null;
+    base.needsEnabled = s ? s.needsEnabled === true : false;
+    base.playerName = s && typeof s.playerName === "string" ? s.playerName : "";
+    base.showLinkActions = s ? s.showLinkActions !== false : true;
+    base.avatar = s && s.avatar ? s.avatar : "hero";
 
     return base;
   }

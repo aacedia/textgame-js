@@ -1,6 +1,6 @@
 Object.assign(window.GAME_DATA.character, {
     name: "",
-    avatar: "assets/images/characters/hero.png",
+    avatar: "assets/images/characters/hero.jpg",
     description: "",
     npcs: {
         rin: {

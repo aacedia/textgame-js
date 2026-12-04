@@ -106,54 +106,17 @@ window.Save = (() => {
 
   /* ---------- localStorage: настройки игры ---------- */
 
-  // Возвращает настройки с гарантированными значениями по умолчанию.
-  // При отсутствии/повреждении данных — все настройки в дефолтном состоянии.
-  // Дефолт: потребности выключены, клик колёсиком выключен,
-  // имя пустое, действия по ссылке показываются.
+  // Обратная совместимость: настройки теперь живут в Settings.
+  // Оставляем тонкие обёртки, чтобы не править все вызовы сразу.
   function readSettings() {
-    const defaults = {
-      needsEnabled: false,
-      scrollClickEnabled: false,
-      playerName: "",
-      showLinkActions: true
-    };
-    let raw;
-    try {
-      raw = localStorage.getItem(SETTINGS_KEY);
-    } catch (e) {
-      return { ...defaults };
-    }
-    if (!raw) return { ...defaults };
-    try {
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== "object") return { ...defaults };
-      return {
-        ...defaults,
-        needsEnabled: parsed.needsEnabled === true,
-        scrollClickEnabled: parsed.scrollClickEnabled === true,
-        playerName: typeof parsed.playerName === "string" ? parsed.playerName.slice(0, 60) : "",
-        showLinkActions: parsed.showLinkActions !== false
-      };
-    } catch (e) {
-      return { ...defaults };
-    }
+    if (window.Settings) return window.Settings.read();
+    // Фолбэк, если Settings не загружен (переупорядочили скрипты).
+    return { needsEnabled: false, scrollClickEnabled: false, showLinkActions: true, avatar: "hero", playerName: "" };
   }
 
   function writeSettings(settings) {
-    try {
-      const payload = {
-        needsEnabled: !!(settings && settings.needsEnabled === true),
-        scrollClickEnabled: !!(settings && settings.scrollClickEnabled === true),
-        playerName: (settings && typeof settings.playerName === "string")
-          ? settings.playerName.slice(0, 60)
-          : "",
-        showLinkActions: !(settings && settings.showLinkActions === false)
-      };
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(payload));
-      return { ok: true };
-    } catch (e) {
-      return { ok: false, error: "unknown", cause: e };
-    }
+    if (window.Settings) return window.Settings.write(settings);
+    return { ok: false, error: "unknown" };
   }
 
   /* ---------- файл: экспорт / импорт ---------- */
