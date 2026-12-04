@@ -12,9 +12,7 @@
     UI.escapeHtml(value)
     UI.$(id)
     UI.getHandlers()
-    UI.getTheme()
     UI.applyTheme(theme)
-    UI.updateThemeButton()
     UI.openSettingsDialog()
     UI.closeSettingsDialog()
 
@@ -45,10 +43,10 @@ window.UI = (() => {
     handlers = Object.assign(handlers, opts || {});
 
     // Тема применяется до всего остального, чтобы не было мигания.
-    const savedTheme = (typeof window.Save !== "undefined" && window.Save.readTheme)
-      ? window.Save.readTheme()
-      : null;
-    applyTheme(savedTheme || "dark");
+    const savedTheme = (window.Settings && typeof window.Settings.get === "function")
+      ? window.Settings.get("theme")
+      : "dark";
+    applyTheme(savedTheme === "light" ? "light" : "dark");
 
     // Кнопки панели «Управление»: сохранить, загрузить, экспорт, импорт,
     // справка, чит-код, настройки, тема, выход в меню.
@@ -65,13 +63,6 @@ window.UI = (() => {
             input.click();
           } else {
             handlers.onCommand(cmd);
-          }
-        } else if (cmd === "theme") {
-          // Переключение темы: UI-уровневое действие, не уходит в Game.
-          const next = getTheme() === "light" ? "dark" : "light";
-          applyTheme(next);
-          if (window.Save && window.Save.writeTheme) {
-            window.Save.writeTheme(next);
           }
         } else if (cmd === "settings") {
           // Настройки игры: чисто UI-диалог, состояние игры трогает
@@ -140,29 +131,11 @@ window.UI = (() => {
 
   /* ---------- тема ---------- */
 
-  function getTheme() {
-    return document.documentElement.dataset.theme === "light" ? "light" : "dark";
-  }
-
   function applyTheme(theme) {
     if (theme === "light") {
       document.documentElement.dataset.theme = "light";
     } else {
       delete document.documentElement.dataset.theme;
-    }
-    updateThemeButton();
-  }
-
-  // Обновляет подпись кнопки темы, если она есть в DOM.
-  function updateThemeButton() {
-    const btn = document.querySelector('[data-command="theme"]');
-    if (!btn) return;
-    const label = getTheme() === "light" ? "Тема: светлая" : "Тема: тёмная";
-    const span = btn.querySelector(".menubutton-theme__label");
-    if (span) {
-      span.textContent = label;
-    } else {
-      btn.textContent = label;
     }
   }
 
@@ -187,12 +160,11 @@ window.UI = (() => {
 
   function applySettingsNow(settings) {
     writeSettingsSafe(settings);
+    if (settings && (settings.theme === "light" || settings.theme === "dark")) {
+      applyTheme(settings.theme);
+    }
     if (typeof Game !== "undefined" && typeof Game.applySettings === "function") {
-      try {
-        Game.applySettings(settings);
-      } catch (e) {
-        console.warn("ui-core.js: Game.applySettings упал:", e);
-      }
+      try { Game.applySettings(settings); } catch (e) { console.warn(e); }
     }
   }
 
@@ -266,25 +238,59 @@ window.UI = (() => {
         `<span class="settings-label">${escapeHtml(field.label)}</span>` +
         (field.hint ? `<span class="settings-hint">${escapeHtml(field.hint)}</span>` : "");
 
+      // Для аватара — сетка превью вместо <select>.
+      if (field.key === "avatar" && window.Settings && Array.isArray(window.Settings.AVATARS)) {
+        const grid = document.createElement("div");
+        grid.className = "settings-avatars";
+        grid.setAttribute("role", "radiogroup");
+        grid.setAttribute("aria-label", field.label || "Аватар");
+
+        window.Settings.AVATARS.forEach(a => {
+          const label = document.createElement("label");
+          label.className = "settings-avatar" + (value === a.id ? " settings-avatar--active" : "");
+          label.title = a.label;
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = "settings-avatar-" + field.key;
+          radio.value = a.id;
+          radio.checked = value === a.id;
+          radio.addEventListener("change", () => {
+            if (!radio.checked) return;
+            grid.querySelectorAll(".settings-avatar").forEach(el => {
+              el.classList.toggle("settings-avatar--active", el === label);
+            });
+            onChange(field.key, a.id);
+          });
+
+          const img = document.createElement("img");
+          img.className = "settings-avatar__img";
+          img.src = a.src;
+          img.alt = a.label;
+          img.loading = "lazy";
+          img.onerror = () => { img.remove(); };
+
+          label.appendChild(radio);
+          label.appendChild(img);
+          grid.appendChild(label);
+        });
+
+        row.appendChild(text);
+        row.appendChild(grid);
+        return row;
+      }
+
+      // Фолбэк: обычный <select> для прочих enum-полей (в т.ч. theme).
       const select = document.createElement("select");
       select.id = "settings-" + field.key;
       select.className = "settings-select";
 
-      if (field.key === "avatar" && window.Settings) {
-        window.Settings.AVATARS.forEach(a => {
-          const opt = document.createElement("option");
-          opt.value = a.id;
-          opt.textContent = a.label;
-          select.appendChild(opt);
-        });
-      } else {
-        (field.values || []).forEach(v => {
-          const opt = document.createElement("option");
-          opt.value = v;
-          opt.textContent = v;
-          select.appendChild(opt);
-        });
-      }
+      (field.values || []).forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = (field.valueLabels && field.valueLabels[v]) || v;
+        select.appendChild(opt);
+      });
 
       select.value = value || field.default;
       select.addEventListener("change", () => onChange(field.key, select.value));
@@ -950,9 +956,7 @@ window.UI = (() => {
     escapeHtml,
     $,
     getHandlers,
-    getTheme,
     applyTheme,
-    updateThemeButton,
     openSettingsDialog,
     closeSettingsDialog
   };

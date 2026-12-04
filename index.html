@@ -50,10 +50,6 @@
                 <button data-command="help">Справка</button>
                 <button data-command="cheat">Чит-код</button>
                 <button data-command="settings">Настройки</button>
-                <button data-command="theme" class="menubutton-theme">
-                  <img class="menubutton-theme__icon" src="assets/images/ui/theme.png" alt="">
-                  <span class="menubutton-theme__label">Тема: тёмная</span>
-                </button>
                 <button data-command="menu">Выйти в меню</button>
               </div>
             </div>
@@ -65,11 +61,16 @@
         <div class="main-top">
           <section class="panel">
             <div class="heading-base location-title">
-              <button type="button" class="drawer-toggle" id="toggle-side" aria-label="Задания и инвентарь">☰</button>
+              <button type="button" class="drawer-toggle drawer-toggle--labeled" id="toggle-side"
+                aria-label="Открыть меню">
+                <span class="drawer-toggle__icon" aria-hidden="true">☰</span>
+                <span class="drawer-toggle__label">Меню</span>
+              </button>
               <span class="locname" id="location-name"></span>
-              <button type="button" class="drawer-toggle drawer-toggle--avatar" id="toggle-side-right"
-                aria-label="Персонаж">
-                <img id="toggle-side-right-avatar" src="assets/images/characters/hero.jpg" alt="">
+              <button type="button" class="drawer-toggle drawer-toggle--labeled" id="toggle-side-right"
+                aria-label="Открыть панель персонажа">
+                <span class="drawer-toggle__icon" aria-hidden="true">☰</span>
+                <span class="drawer-toggle__label">Персонаж</span>
               </button>
             </div>
             <div class="location-notice" id="location-notice" hidden></div>

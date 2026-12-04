@@ -20,12 +20,15 @@
       type: "boolean",             // boolean | string | enum
       default: false,
       values: [...]                // только для enum
+      valueLabels: {...}           // только для enum — человекочитаемые подписи
+      maxLength: 40                // только для string
     }
 */
 window.Settings = (() => {
     "use strict";
 
     const KEY = "textgame-settings";
+    const LEGACY_THEME_KEY = "textgame-theme";
 
     // Список доступных аватаров. Первый — дефолтный (совпадает с
     // GAME_DATA.character.avatar, если поле avatar не задано).
@@ -40,10 +43,26 @@ window.Settings = (() => {
     // Схема. Порядок = порядок рендера в диалоге настроек.
     const SCHEMA = [
         {
+            key: "avatar",
+            type: "enum",
+            default: "hero",
+            values: AVATARS.map(a => a.id),
+            label: "Аватар персонажа",
+            hint: "Внешний вид героя в окне персонажа и в диалогах"
+        },
+        {
+            key: "playerName",
+            type: "string",
+            default: "",
+            maxLength: 40,
+            label: "Имя персонажа",
+            hint: "Отображается под аватаром в окне персонажа. Пусто — используется имя по умолчанию."
+        },
+        {
             key: "needsEnabled",
             type: "boolean",
             default: false,
-            label: "Потребности",
+            label: "Режим выживания",
             hint: "Голод, жажда, усталость, выносливость, настроение и их влияние на игру"
         },
         {
@@ -61,20 +80,13 @@ window.Settings = (() => {
             hint: "Дублировать действия по ссылке из текста (например, разговор с персонажем) в списке доступных действий"
         },
         {
-            key: "avatar",
+            key: "theme",
             type: "enum",
-            default: "hero",
-            values: AVATARS.map(a => a.id),
-            label: "Аватар персонажа",
-            hint: "Внешний вид героя в окне персонажа и в диалогах"
-        },
-        {
-            key: "playerName",
-            type: "string",
-            default: "",
-            maxLength: 40,
-            label: "Имя персонажа",
-            hint: "Отображается под аватаром в окне персонажа. Пусто — используется имя по умолчанию."
+            default: "dark",
+            values: ["dark", "light"],
+            valueLabels: { dark: "Тёмная", light: "Светлая" },
+            label: "Тема оформления",
+            hint: "Тёмная — по умолчанию, светлая — для дневного чтения"
         }
     ];
 
@@ -126,6 +138,25 @@ window.Settings = (() => {
         return result;
     }
 
+    /* ---------- миграция старой темы ---------- */
+
+    function readLegacyTheme() {
+        try {
+            const value = localStorage.getItem(LEGACY_THEME_KEY);
+            return value === "light" || value === "dark" ? value : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function clearLegacyTheme() {
+        try {
+            localStorage.removeItem(LEGACY_THEME_KEY);
+        } catch (e) {
+            // ignore
+        }
+    }
+
     /* ---------- localStorage ---------- */
 
     function read() {
@@ -135,9 +166,43 @@ window.Settings = (() => {
         } catch (e) {
             return { ...DEFAULTS };
         }
-        if (!raw) return { ...DEFAULTS };
+
+        // Совсем нет настроек — проверяем старый ключ темы.
+        if (!raw) {
+            const legacyTheme = readLegacyTheme();
+            if (legacyTheme) {
+                const initial = { ...DEFAULTS, theme: legacyTheme };
+                try {
+                    localStorage.setItem(KEY, JSON.stringify(initial));
+                } catch (e) {
+                    // ignore
+                }
+                clearLegacyTheme();
+                return initial;
+            }
+            return { ...DEFAULTS };
+        }
+
+        // Есть настройки — нормализуем.
         try {
-            return normalize(JSON.parse(raw));
+            const parsed = JSON.parse(raw);
+            const normalized = normalize(parsed);
+
+            // Если в новом ключе темы нет, но в старом есть — подхватываем.
+            if (parsed && parsed.theme === undefined) {
+                const legacyTheme = readLegacyTheme();
+                if (legacyTheme) {
+                    normalized.theme = legacyTheme;
+                    try {
+                        localStorage.setItem(KEY, JSON.stringify(normalized));
+                    } catch (e) {
+                        // ignore
+                    }
+                    clearLegacyTheme();
+                }
+            }
+
+            return normalized;
         } catch (e) {
             return { ...DEFAULTS };
         }

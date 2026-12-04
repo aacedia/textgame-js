@@ -29,51 +29,91 @@
   /* ---------- Кнопки-бургеры ---------- */
 
   .drawer-toggle {
-    display: grid;
-    place-items: center;
-    padding: 0;
-    width: 44px;
-    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 10px;
+    height: 40px;
+    min-width: 40px;
     border-radius: 8px;
     background: var(--panel);
-    font-size: 18px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
     line-height: 1;
-    border: 1px solid var(--border);
+    border: 1px solid var(--accent);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    transition: background .15s, border-color .15s, transform .1s;
     -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
   }
 
-  /* Кнопка-аватар для правой шторки */
-  .drawer-toggle--avatar {
-    border-radius: 50%;
-    overflow: hidden;
+  .drawer-toggle:hover:not(:disabled) {
     background: var(--accent-2);
-    border: 2px solid var(--accent);
+    border-color: var(--accent);
   }
 
-  .drawer-toggle--avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+  .drawer-toggle:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   }
 
-  .drawer-toggle--avatar img:not([src]),
-  .drawer-toggle--avatar img[src=""] {
-    display: none;
+  .drawer-toggle__icon {
+    font-size: 16px;
+    line-height: 1;
+    display: inline-block;
   }
 
-  /* ---------- Иконки выживания ---------- */
+  .drawer-toggle__label {
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
 
-  /* Бургеры в мобильном режиме встроены в шапку, лишние отступы не нужны */
+  /* Обе кнопки одинаковой минимальной ширины — название локации
+     центрируется ровно. */
+  .drawer-toggle--labeled {
+    min-width: 96px;
+  }
+
+  /* ---------- Шапка локации ---------- */
+
+  /* В мобильном режиме шапка — flex-строка:
+     [☰ Меню] [название + иконки выживания] [☰ Персонаж]. */
   .location-title {
-    padding-left: 0;
-    padding-right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    position: relative;
   }
 
-  /* Сдвигаем иконки левее круглой кнопки-аватара:
-     15 (отступ кнопки от края) + 44 (ширина кнопки) + 11 (зазор) */
+  .location-title .locname {
+    flex: 1 1 auto;
+    text-align: center;
+    min-width: 0;
+    padding: 0 4px;
+  }
+
+  /* Кнопки — в обычном потоке, не absolute. */
+  .location-title .drawer-toggle {
+    position: static;
+    transform: none;
+    flex: 0 0 auto;
+  }
+
+  .location-title .drawer-toggle:hover:not(:disabled) {
+    transform: none;
+  }
+
+  /* Иконки выживания — в потоке, между названием и правой кнопкой. */
   .survival-icons {
-    right: 70px;
+    position: static;
+    transform: none;
+    right: auto;
+    flex: 0 0 auto;
   }
 
   /* ---------- Боковые панели — выдвижные шторки ---------- */
@@ -203,5 +243,20 @@
   .locbar {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+/* На очень узких экранах скрываем подписи кнопок, оставляем только ☰,
+   чтобы не сжимать название локации. */
+@media(max-width: 420px) {
+  .drawer-toggle__label {
+    display: none;
+  }
+
+  .drawer-toggle,
+  .drawer-toggle--labeled {
+    width: 40px;
+    min-width: 40px;
+    padding: 0;
   }
 }

@@ -13,34 +13,8 @@
   font-size: 13px;
 }
 
-/* «Тема» и «Выйти в меню» — всегда на всю ширину. */
-.menubuttons button[data-command="theme"],
+/* «Настройки» и «Выйти в меню» — всегда на всю ширину. */
+.menubuttons button[data-command="settings"],
 .menubuttons button[data-command="menu"] {
-  grid-column: 1 / -1;
-}
-
-/* Кнопка темы: иконка + подпись, выровнены по центру. */
-.menubutton-theme {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-/* Иконка «день-ночь» используется как есть, без перекраски. */
-.menubutton-theme__icon {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-  flex: 0 0 auto;
-}
-
-.menubutton-theme__label {
-  /* небольшой сдвиг, чтобы оптически компенсировать иконку */
-  margin-right: 2px;
-}
-
-/* «Настройки» — тоже на всю ширину, как «Тема» и «Выйти в меню». */
-.menubuttons button[data-command="settings"] {
   grid-column: 1 / -1;
 }

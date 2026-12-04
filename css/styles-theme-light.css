@@ -283,3 +283,17 @@
 :root[data-theme="light"] .settings-select {
   background: var(--panel);
 }
+
+/* ---------- Сетка превью аватаров ---------- */
+
+:root[data-theme="light"] .settings-avatar {
+  background: var(--panel);
+}
+
+:root[data-theme="light"] .settings-avatar:hover {
+  box-shadow: 0 4px 10px rgba(150, 100, 70, 0.25);
+}
+
+:root[data-theme="light"] .settings-avatar--active {
+  box-shadow: 0 0 0 2px var(--accent-2), 0 4px 10px rgba(150, 100, 70, 0.25);
+}
