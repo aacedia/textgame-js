@@ -127,7 +127,7 @@ window.UI = (() => {
     const settingsDlg = $("settings-dialog");
     if (settingsDlg) {
       settingsDlg.addEventListener("close", () => {
-        // Настройки уже применены в onchange; здесь только страховка.
+        // Настройки уже применены в onchange/oninput; здесь только страховка.
       });
     }
 
@@ -199,6 +199,8 @@ window.UI = (() => {
     }
   }
 
+  // Открывает модальный диалог настроек.
+  // Все изменения применяются сразу (onchange чекбоксов, oninput имени с debounce).
   function openSettingsDialog() {
     const dlg = $("settings-dialog");
     if (!dlg) {
@@ -214,6 +216,8 @@ window.UI = (() => {
     if (cbNeeds) cbNeeds.checked = current.needsEnabled === true;
     if (cbScroll) cbScroll.checked = current.scrollClickEnabled === true;
     if (inputName) inputName.value = current.playerName;
+
+    let nameTimer = null;
 
     const persistAndApply = () => {
       const settings = {
@@ -231,7 +235,6 @@ window.UI = (() => {
     // Имя: сохраняем по input (живое обновление в панели персонажа),
     // но без спама в localStorage — debounce 250 мс.
     if (inputName) {
-      let nameTimer = null;
       inputName.oninput = () => {
         if (nameTimer) clearTimeout(nameTimer);
         nameTimer = setTimeout(() => {
@@ -251,7 +254,10 @@ window.UI = (() => {
 
     const closeBtn = $("settings-close");
     if (closeBtn) {
-      closeBtn.onclick = () => closeSettingsDialog();
+      closeBtn.onclick = () => {
+        if (nameTimer) { clearTimeout(nameTimer); nameTimer = null; }
+        closeSettingsDialog();
+      };
     }
 
     if (typeof dlg.showModal === "function") {
@@ -537,6 +543,41 @@ window.UI = (() => {
 
   /* ---------- действия ---------- */
 
+  // Диалог выбора (например, длительность сна).
+  // action: { id, label, choices: [{ label, minutes }] }
+  function openChoice(action) {
+    const dialog = $("dialog");
+    if (!dialog) {
+      console.warn("ui-core.js: #dialog не найден.");
+      return;
+    }
+    $("dialog-title").textContent = action.label;
+    $("dialog-body").replaceChildren();
+
+    const wrap = document.createElement("div");
+    wrap.className = "choice-list";
+    action.choices.forEach(choice => {
+      const b = document.createElement("button");
+      b.textContent = choice.label;
+      b.className = "choice-item";
+      b.addEventListener("click", () => {
+        dialog.close();
+        handlers.onAction(action.id + ":" + choice.minutes);
+      });
+      wrap.appendChild(b);
+    });
+    $("dialog-body").appendChild(wrap);
+
+    const actionsEl = $("dialog-actions");
+    actionsEl.replaceChildren();
+    const cancel = document.createElement("button");
+    cancel.textContent = "Отмена";
+    cancel.addEventListener("click", () => dialog.close());
+    actionsEl.appendChild(cancel);
+
+    dialog.showModal();
+  }
+
   function renderActions(actions) {
     const root = $("actions");
     root.replaceChildren();
@@ -549,7 +590,9 @@ window.UI = (() => {
         button.disabled = !action.available;
         button.innerHTML = `<span class="action-title">${escapeHtml(action.label)}</span>`;
         button.title = action.label;
-        button.addEventListener("click", () => handlers.onAction(action.id));
+        if (action.available) {
+          button.addEventListener("click", () => handlers.onAction(action.id));
+        }
         root.appendChild(button);
         return;
       }
@@ -600,166 +643,233 @@ window.UI = (() => {
         };
       }
 
-      button.addEventListener("click", () => {
-        if (action.type === "choice" && Array.isArray(action.choices)) {
-          openChoice(action);
-        } else {
-          handlers.onAction(action.id);
-        }
-      });
+      if (action.available) {
+        button.addEventListener("click", () => {
+          if (action.type === "choice" && Array.isArray(action.choices)) {
+            openChoice(action);
+          } else {
+            handlers.onAction(action.id);
+          }
+        });
+      }
 
       root.appendChild(button);
     });
   }
 
-  /* ---------- история ---------- */
+  /* ---------- история событий ---------- */
 
   function renderLog(entries, open) {
+    const toggle = $("log-toggle");
+    const body = $("log-body");
+    if (toggle && body) {
+      const isOpen = !!open;
+      toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      body.hidden = !isOpen;
+    }
+
     const root = $("log");
     if (!root) return;
     root.replaceChildren();
-    (entries || []).forEach(line => {
-      const p = document.createElement("p");
-      p.className = "logentry";
-      p.textContent = line;
-      root.appendChild(p);
+    entries.slice(0, 10).forEach(entry => {
+      const div = document.createElement("div");
+      div.className = "logentry";
+      div.textContent = entry;
+      root.appendChild(div);
     });
-
-    const body = $("log-body");
-    const toggle = $("log-toggle");
-    if (body) body.hidden = !open;
-    if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
-  /* ---------- оверлей «Игра окончена» ---------- */
+  /* ---------- «Игра окончена» ---------- */
 
-  function renderGameOver(gameOver) {
+  function renderGameOver(active) {
     const root = $("game-over");
     if (!root) return;
-    root.hidden = !gameOver;
+    root.hidden = !active;
   }
 
   /* ---------- диалог с NPC ---------- */
 
   function renderDialogue(dialogue) {
     const dlg = $("dialogue-dialog");
-    if (!dlg) return;
+    const body = $("dialogue-body");
+    const actions = $("dialogue-actions");
+    const nameEl = $("dialogue-name");
+    const avatarWrap = $("dialogue-avatar");
+    const avatarImg = $("dialogue-avatar-img");
+    const relationValue = $("dialogue-relation-value");
+    const relationFill = $("dialogue-relation-fill");
+    if (!dlg || !body || !actions) return;
 
     if (!dialogue) {
       if (dlg.open) dlg.close();
       return;
     }
 
-    const name = $("dialogue-name");
-    const value = $("dialogue-relation-value");
-    const fill = $("dialogue-relation-fill");
-    const avatar = $("dialogue-avatar-img");
-    const body = $("dialogue-body");
-    const actions = $("dialogue-actions");
+    // Шапка с аватаром и отношением.
+    if (dialogue.npc) {
+      if (nameEl) nameEl.textContent = dialogue.npc.name || "";
 
-    if (name) name.textContent = dialogue.npc.name;
-    if (value) value.textContent = dialogue.relationship.value;
-    if (fill) fill.style.width = `${dialogue.relationship.pct}%`;
-    if (avatar) {
-      avatar.src = dialogue.npc.avatar || "";
-      avatar.alt = dialogue.npc.avatarAlt || dialogue.npc.name;
+      if (avatarWrap && avatarImg) {
+        const src = dialogue.npc.avatar || "";
+        const alt = dialogue.npc.avatarAlt || dialogue.npc.name || "";
+
+        if (!src) {
+          avatarImg.removeAttribute("src");
+          avatarImg.alt = "";
+          avatarImg.style.display = "none";
+          avatarImg.dataset.loaded = "";
+          avatarWrap.classList.add("dialogue-avatar--empty");
+          avatarWrap.replaceChildren(document.createTextNode("?"));
+        } else {
+          avatarWrap.classList.remove("dialogue-avatar--empty");
+
+          // Если это тот же аватар и он уже показан — не мигаем.
+          const alreadyShown =
+            avatarImg.getAttribute("src") === src &&
+            avatarImg.style.display !== "none" &&
+            avatarImg.dataset.loaded === "1";
+
+          if (!alreadyShown) {
+            // Показываем заглушку, пока грузится настоящий аватар.
+            const placeholder = document.createElement("img");
+            placeholder.className = "dialogue-avatar__loading";
+            placeholder.src = "assets/images/ui/loading.gif";
+            placeholder.alt = "";
+            avatarWrap.replaceChildren(placeholder);
+
+            const loader = new Image();
+            loader.onload = () => {
+              // Диалог мог уже смениться/закрыться — проверяем актуальность.
+              const state = Game.getState();
+              const cur = state.dialogue;
+              if (!cur) return;
+              const curData = (window.GAME_DATA.dialogues || {})[cur.id];
+              const curNpcId = curData && curData.npc ? curData.npc : cur.id;
+              const curNpc = window.GAME_DATA.character &&
+                window.GAME_DATA.character.npcs &&
+                window.GAME_DATA.character.npcs[curNpcId];
+              if (!curNpc || curNpc.avatar !== src) return;
+
+              avatarImg.src = src;
+              avatarImg.alt = alt;
+              avatarImg.style.display = "";
+              avatarImg.dataset.loaded = "1";
+              avatarWrap.classList.remove("dialogue-avatar--empty");
+              avatarWrap.replaceChildren(avatarImg);
+            };
+            loader.onerror = () => {
+              avatarImg.removeAttribute("src");
+              avatarImg.alt = "";
+              avatarImg.style.display = "none";
+              avatarImg.dataset.loaded = "";
+              avatarWrap.classList.add("dialogue-avatar--empty");
+              avatarWrap.replaceChildren(document.createTextNode("?"));
+            };
+            loader.src = src;
+          } else {
+            avatarImg.alt = alt;
+          }
+        }
+      }
+
+      if (relationValue && dialogue.relationship) {
+        relationValue.textContent = `${dialogue.relationship.value}/${dialogue.relationship.max}`;
+      }
+      if (relationFill && dialogue.relationship) {
+        relationFill.style.width = dialogue.relationship.pct + "%";
+      }
     }
 
-    if (body) {
-      body.replaceChildren();
-      const p = document.createElement("p");
-      p.className = "dialogue-text";
-      p.textContent = dialogue.text || "";
-      body.appendChild(p);
-    }
-
-    if (actions) {
-      actions.replaceChildren();
-      (dialogue.choices || []).forEach(choice => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "dialogue-choice";
-        btn.innerHTML = (choice.iconImage
-          ? `<img class="dialogue-choice__icon" src="${escapeHtml(choice.iconImage)}" alt="">`
-          : (choice.icon ? `<span class="dialogue-choice__icon">${escapeHtml(choice.icon)}</span>` : ""))
-          + `<span class="dialogue-choice__label">${escapeHtml(choice.text || "")}</span>`;
-        btn.addEventListener("click", () => handlers.onCommand(`dialogue:choose:${choice.index}`));
-        actions.appendChild(btn);
+    body.textContent = dialogue.text || "";
+    actions.replaceChildren();
+    (dialogue.choices || []).forEach(choice => {
+      const b = document.createElement("button");
+      b.className = "dialogue-choice";
+      if (choice.iconImage) {
+        const img = document.createElement("img");
+        img.className = "dialogue-choice__icon";
+        img.src = choice.iconImage;
+        img.alt = "";
+        img.onerror = () => img.remove();
+        b.appendChild(img);
+      } else if (choice.icon) {
+        const span = document.createElement("span");
+        span.className = "dialogue-choice__icon-emoji";
+        span.textContent = choice.icon;
+        b.appendChild(span);
+      }
+      const label = document.createElement("span");
+      label.className = "dialogue-choice__label";
+      label.textContent = choice.text;
+      b.appendChild(label);
+      b.addEventListener("click", () => {
+        handlers.onCommand("dialogue:choose:" + choice.index);
       });
-    }
+      actions.appendChild(b);
+    });
 
-    if (!dlg.open && typeof dlg.showModal === "function") {
-      dlg.showModal();
-    }
+    if (!dlg.open) dlg.showModal();
   }
 
   /* ---------- диалог общего назначения ---------- */
 
-  // Кнопки: [{ label, primary?, action? }]
   function showDialog(title, body, buttons) {
-    const dlg = $("dialog");
-    if (!dlg) return;
-
-    const titleEl = $("dialog-title");
-    const bodyEl = $("dialog-body");
-    const actionsEl = $("dialog-actions");
-    if (!titleEl || !bodyEl || !actionsEl) return;
-
-    titleEl.textContent = title || "";
-    bodyEl.textContent = body || "";
-    actionsEl.replaceChildren();
-
-    (buttons || [{ label: "OK", primary: true }]).forEach(cfg => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = cfg.label || "OK";
-      if (cfg.primary) btn.className = "primary";
-      btn.addEventListener("click", () => {
-        dlg.close();
-        if (typeof cfg.action === "function") {
-          try { cfg.action(); } catch (e) { console.warn("showDialog action:", e); }
-        }
-      });
-      actionsEl.appendChild(btn);
+    $("dialog-title").textContent = title;
+    $("dialog-body").textContent = body;
+    const root = $("dialog-actions");
+    root.replaceChildren();
+    (buttons || []).forEach(({ label, action, primary = false }) => {
+      const b = document.createElement("button");
+      b.textContent = label;
+      if (primary) b.style.borderColor = "var(--accent)";
+      b.addEventListener("click", () => { $("dialog").close(); if (action) action(); });
+      root.appendChild(b);
     });
-
-    if (!dlg.open && typeof dlg.showModal === "function") {
-      dlg.showModal();
-    }
+    $("dialog").showModal();
   }
 
   /* ---------- чит-диалог ---------- */
 
   function openCheatDialog() {
-    const dlg = $("cheat-dialog");
-    if (!dlg) return;
-
+    const dialog = $("cheat-dialog");
     const input = $("cheat-input");
     const apply = $("cheat-apply");
     const cancel = $("cheat-cancel");
+    if (!dialog || !input || !apply || !cancel) return;
 
-    if (input) input.value = "";
+    input.value = "";
 
-    if (apply) {
-      apply.onclick = () => {
-        const cmd = input ? input.value : "";
-        dlg.close();
-        if (cmd.trim()) handlers.onCommand(`cheat:apply:${cmd}`);
-      };
-    }
-    if (cancel) {
-      cancel.onclick = () => dlg.close();
-    }
-    if (input) {
-      input.onkeydown = e => {
-        if (e.key === "Enter" && apply) apply.click();
-      };
-    }
+    let submitted = false;
+    const onSubmit = () => {
+      if (submitted) return;
+      submitted = true;
+      const command = input.value.trim();
+      dialog.close();
+      if (command) {
+        setTimeout(() => handlers.onCommand("cheat:apply:" + command), 0);
+      }
+    };
 
-    if (!dlg.open && typeof dlg.showModal === "function") {
-      dlg.showModal();
-    }
-    if (input) input.focus();
+    apply.onclick = e => {
+      e.preventDefault();
+      onSubmit();
+    };
+    cancel.onclick = e => {
+      e.preventDefault();
+      dialog.close();
+    };
+    input.onkeydown = e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        onSubmit();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        dialog.close();
+      }
+    };
+
+    dialog.showModal();
+    input.focus();
   }
 
   /* ---------- экспорт ---------- */
