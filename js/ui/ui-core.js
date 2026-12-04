@@ -174,10 +174,16 @@ window.UI = (() => {
       return {
         needsEnabled: s.needsEnabled === true,
         scrollClickEnabled: s.scrollClickEnabled === true,
-        playerName: typeof s.playerName === "string" ? s.playerName : ""
+        playerName: typeof s.playerName === "string" ? s.playerName : "",
+        showLinkActions: s.showLinkActions !== false
       };
     }
-    return { needsEnabled: false, scrollClickEnabled: false, playerName: "" };
+    return {
+      needsEnabled: false,
+      scrollClickEnabled: false,
+      playerName: "",
+      showLinkActions: true
+    };
   }
 
   function writeSettingsSafe(settings) {
@@ -210,11 +216,13 @@ window.UI = (() => {
 
     const cbNeeds = $("settings-needs");
     const cbScroll = $("settings-scroll-click");
+    const cbLink = $("settings-show-link-actions");
     const inputName = $("settings-player-name");
     const current = readSettingsSafe();
 
     if (cbNeeds) cbNeeds.checked = current.needsEnabled === true;
     if (cbScroll) cbScroll.checked = current.scrollClickEnabled === true;
+    if (cbLink) cbLink.checked = current.showLinkActions !== false;
     if (inputName) inputName.value = current.playerName;
 
     let nameTimer = null;
@@ -223,6 +231,7 @@ window.UI = (() => {
       const settings = {
         needsEnabled: !!(cbNeeds && cbNeeds.checked),
         scrollClickEnabled: !!(cbScroll && cbScroll.checked),
+        showLinkActions: !!(cbLink && cbLink.checked),
         playerName: inputName ? String(inputName.value || "") : ""
       };
       applySettingsNow(settings);
@@ -231,9 +240,8 @@ window.UI = (() => {
     // onchange/oninput, а не addEventListener: повторный open не плодит слушателей.
     if (cbNeeds) cbNeeds.onchange = persistAndApply;
     if (cbScroll) cbScroll.onchange = persistAndApply;
+    if (cbLink) cbLink.onchange = persistAndApply;
 
-    // Имя: сохраняем по input (живое обновление в панели персонажа),
-    // но без спама в localStorage — debounce 250 мс.
     if (inputName) {
       inputName.oninput = () => {
         if (nameTimer) clearTimeout(nameTimer);
@@ -242,7 +250,6 @@ window.UI = (() => {
           persistAndApply();
         }, 250);
       };
-      // Enter в поле — применить сразу.
       inputName.onkeydown = (e) => {
         if (e.key === "Enter") {
           e.preventDefault();

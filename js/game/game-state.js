@@ -29,13 +29,14 @@ window.Game = window.Game || {};
         const s = Save.readSettings();
         return {
           needsEnabled: s.needsEnabled === true,
-          playerName: typeof s.playerName === "string" ? s.playerName : ""
+          playerName: typeof s.playerName === "string" ? s.playerName : "",
+          showLinkActions: s.showLinkActions !== false
         };
       } catch (e) {
-        return { needsEnabled: false, playerName: "" };
+        return { needsEnabled: false, playerName: "", showLinkActions: true };
       }
     }
-    return { needsEnabled: false, playerName: "" };
+    return { needsEnabled: false, playerName: "", showLinkActions: true };
   }
 
   function freshState() {
@@ -46,7 +47,8 @@ window.Game = window.Game || {};
 
     const settings = readSettingsSafe();
     base.needsEnabled = settings.needsEnabled === true;
-    base.playerName = typeof settings.playerName === "string" ? settings.playerName : "";
+    base.playerName = settings.playerName;
+    base.showLinkActions = settings.showLinkActions !== false;
 
     return base;
   }

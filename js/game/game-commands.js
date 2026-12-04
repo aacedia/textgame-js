@@ -147,7 +147,12 @@ window.Game = window.Game || {};
       : "";
     const playerNameChanged = (current.playerName || "") !== nextPlayerName;
 
-    if (!needsChanged && !playerNameChanged) return;
+    // Действия по ссылке — UI-настройка, но она влияет на VM (actions),
+    // поэтому нужно перерисовать. В state её не кладём.
+    const showLinkActions = !(settings && settings.showLinkActions === false);
+    const showLinkChanged = current.showLinkActions !== showLinkActions;
+
+    if (!needsChanged && !playerNameChanged && !showLinkChanged) return;
 
     const patch = {};
 
@@ -169,6 +174,10 @@ window.Game = window.Game || {};
 
     if (playerNameChanged) {
       patch.playerName = nextPlayerName;
+    }
+
+    if (showLinkChanged) {
+      patch.showLinkActions = showLinkActions;
     }
 
     Game.patchState(patch);
@@ -406,6 +415,16 @@ window.Game = window.Game || {};
     }
     // Обрезаем на всякий случай (защита от ручной правки снимка).
     merged.playerName = merged.playerName.trim().slice(0, 40);
+
+    // Настройка «действия по ссылке»: если в снимке её нет (старое
+    // сохранение), подставляем текущую глобальную настройку.
+    // Явное false в снимке сохраняем как есть.
+    if (typeof merged.showLinkActions !== "boolean") {
+      const settings = (typeof Save.readSettings === "function")
+        ? Save.readSettings()
+        : { showLinkActions: true };
+      merged.showLinkActions = settings.showLinkActions !== false;
+    }
 
     if (!VALID_TABS.includes(merged.uiTab)) {
       merged.uiTab = "quests";

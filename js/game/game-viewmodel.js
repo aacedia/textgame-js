@@ -233,8 +233,10 @@ window.Game = window.Game || {};
     const normalActions = [];
 
     loc.actions.forEach(action => {
-      // Действия типа "link" не показываются в списке — только через ссылки в тексте.
-      if (action.type === "link") return;
+      // link-действия показываются в панели, если включена настройка
+      // «Отображать действия по ссылке». Иначе — только инлайн-ссылки
+      // в описании локации (они рендерятся отдельно, в renderLocation).
+      if (action.type === "link" && state.showLinkActions === false) return;
 
       if (action.once && state.flags[action.id + "_done"]) return;
       if (action.hiddenWhen && Rules.checkCondition(action.hiddenWhen, state, GAME_DATA)) return;
