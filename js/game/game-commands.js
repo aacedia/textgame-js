@@ -2,7 +2,7 @@
   Команды UI: сохранение/загрузка/рестарт/справка, переключение вкладок,
   сворачивание панелей, фильтр инвентаря, чит-код, выбор в диалоге,
   закрытие диалога, получение стипендии, экспорт/импорт сохранения в файл,
-  выход в главное меню.
+  выход в главное меню, применение настроек игры.
 
   Публичный API:
     Game.onCommand(command)
@@ -19,6 +19,7 @@
     Game.importSave()
     Game.importSaveFromFile(file)
     Game.applyLoadedSnapshot(data)
+    Game.applySettings(settings)
     Game.showMainMenu()
     Game.mainMenuModel()
 
@@ -41,6 +42,8 @@
 
   Примечание: переключение темы обрабатывается в ui-core.js (команда "theme"),
   т.к. это чисто UI-настройка, не связанная с игровым состоянием.
+  Меню «Настройки» тоже живёт в ui-core.js; оно вызывает Game.applySettings,
+  чтобы применить изменения к текущей игре.
 */
 window.Game = window.Game || {};
 
@@ -124,6 +127,45 @@ window.Game = window.Game || {};
       case "restart": restart(); break;
       case "help": showHelp(); break;
     }
+  }
+
+  /* ---------- настройки игры ---------- */
+
+  // Применяет настройки к текущей игре.
+  // Вызывается из ui-core.js при каждом изменении чекбоксов в меню «Настройки».
+  // Сохранение в localStorage делает сам UI (Save.writeSettings), здесь —
+  // только реакция на изменение state и перерисовка.
+  function applySettings(settings) {
+    const current = Game.getState();
+    if (!current) return;
+
+    const needsEnabled = !(settings && settings.needsEnabled === false);
+    if (current.needsEnabled === needsEnabled) return;
+
+    if (!needsEnabled) {
+      // Выключаем потребности: замораживаем их на комфортных значениях,
+      // чтобы при повторном включении игрок не получил «отложенный» голод
+      // за все прошедшие часы.
+      const staminaMax = Number(current.variables.staminaMax ?? GAME_DATA.staminaMax ?? 100);
+      const moodMax = Number(GAME_DATA.moodMax ?? 100);
+      Game.patchState({
+        needsEnabled: false,
+        variables: {
+          ...current.variables,
+          hunger: 0,
+          thirst: 0,
+          fatigue: 0,
+          mood: moodMax,
+          stamina: staminaMax
+        }
+      });
+    } else {
+      // Включаем обратно: оставляем значения как есть (они заморожены
+      // на комфортных, так что шока не будет).
+      Game.patchState({ needsEnabled: true });
+    }
+
+    Game.render();
   }
 
   /* ---------- диалоги ---------- */
@@ -334,6 +376,17 @@ window.Game = window.Game || {};
       merged.variables.health = base.variables.health ?? 50;
     }
 
+    // Настройка «потребности»: если в снимке её нет (старое сохранение
+    // или снимок из доработанной версии), берём текущую глобальную настройку
+    // из localStorage. Явное false в снимке сохраняем как есть — снимок
+    // самодостаточен.
+    if (typeof merged.needsEnabled !== "boolean") {
+      const settings = (typeof Save.readSettings === "function")
+        ? Save.readSettings()
+        : { needsEnabled: false };
+      merged.needsEnabled = settings.needsEnabled === true;
+    }
+
     if (!VALID_TABS.includes(merged.uiTab)) {
       merged.uiTab = "quests";
     }
@@ -504,7 +557,7 @@ window.Game = window.Game || {};
   function showHelp() {
     UI.showDialog(
       "Справка",
-      "Выбирай действия в центральном окне. Серые действия пока недоступны: обычно не выполнены условия или не хватает предмета. В правом окне — персонаж и вкладки с заданиями и инвентарём. В инвентаре можно фильтровать предметы по типу. Сохранение хранится в localStorage этого браузера. Кнопки «Экспорт в файл» и «Импорт из файла» позволяют сохранить прогресс в файл и загрузить его обратно. Кнопка «Тема» переключает оформление между тёмным и светлым.",
+      "Выбирай действия в центральном окне. Серые действия пока недоступны: обычно не выполнены условия или не хватает предмета. В правом окне — персонаж и вкладки с заданиями и инвентарём. В инвентаре можно фильтровать предметы по типу. Сохранение хранится в localStorage этого браузера. Кнопки «Экспорт в файл» и «Импорт из файла» позволяют сохранить прогресс в файл и загрузить его обратно. Кнопка «Тема» переключает оформление между тёмным и светлым. В «Настройках» можно отключить потребности — тогда голод, жажда, усталость, выносливость и настроение перестают влиять на игру.",
       [{ label: "Понятно", primary: true }]
     );
   }
@@ -519,6 +572,12 @@ window.Game = window.Game || {};
         Game.clearInfo();
         UI.hideMainMenu();
         Game.render();
+        // Принудительно показываем настройки при старте новой игры.
+        // Игрок видит их поверх игры и может сразу отключить потребности,
+        // если ещё не сделал этого. Изменения применяются на лету.
+        if (typeof UI.openSettingsDialog === "function") {
+          UI.openSettingsDialog();
+        }
       },
       onLoad: () => {
         const result = Save.read();
@@ -618,6 +677,7 @@ window.Game = window.Game || {};
     importSave,
     importSaveFromFile,
     applyLoadedSnapshot,
+    applySettings,
     showMainMenu,
     mainMenuModel
   });

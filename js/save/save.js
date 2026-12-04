@@ -15,6 +15,12 @@
     Save.writeTheme(theme) -> { ok: true } | { ok: false, error }
     Save.THEME_KEY         -> string
 
+  Настройки игры хранятся отдельно от игрового сохранения
+  (глобальные для браузера, применяются к любой новой игре):
+    Save.readSettings()        -> { needsEnabled: boolean, ... }
+    Save.writeSettings(settings) -> { ok: true } | { ok: false, error }
+    Save.SETTINGS_KEY          -> string
+
   Файлы: экспорт/импорт
     Save.download(snapshot, filename)  -> { ok: true } | { ok: false, error }
     Save.readFile(file)                -> Promise<{ ok: true, snapshot } | { ok: false, error }>
@@ -26,6 +32,7 @@ window.Save = (() => {
 
   const SAVE_KEY = "text-adventure-save-v2";
   const THEME_KEY = "textgame-theme";
+  const SETTINGS_KEY = "textgame-settings";
 
   /* ---------- localStorage: игровое сохранение ---------- */
 
@@ -91,6 +98,50 @@ window.Save = (() => {
       } else {
         localStorage.removeItem(THEME_KEY);
       }
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: "unknown", cause: e };
+    }
+  }
+
+  /* ---------- localStorage: настройки игры ---------- */
+
+  // Возвращает настройки с гарантированными значениями по умолчанию.
+  // При отсутствии/повреждении данных — все настройки в дефолтном состоянии.
+  // Дефолт: потребности выключены, клик колёсиком выключен.
+  function readSettings() {
+    const defaults = {
+      needsEnabled: false,
+      scrollClickEnabled: false
+    };
+    let raw;
+    try {
+      raw = localStorage.getItem(SETTINGS_KEY);
+    } catch (e) {
+      return { ...defaults };
+    }
+    if (!raw) return { ...defaults };
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return { ...defaults };
+      return {
+        ...defaults,
+        // Явное false — выключаем; отсутствие поля — дефолт (тоже false).
+        needsEnabled: parsed.needsEnabled === true,
+        scrollClickEnabled: parsed.scrollClickEnabled === true
+      };
+    } catch (e) {
+      return { ...defaults };
+    }
+  }
+
+  function writeSettings(settings) {
+    try {
+      const payload = {
+        needsEnabled: !!(settings && settings.needsEnabled === true),
+        scrollClickEnabled: !!(settings && settings.scrollClickEnabled === true)
+      };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(payload));
       return { ok: true };
     } catch (e) {
       return { ok: false, error: "unknown", cause: e };
@@ -174,7 +225,8 @@ window.Save = (() => {
   return {
     write, read, clear, exists,
     readTheme, writeTheme,
+    readSettings, writeSettings,
     download, readFile, pickFile, defaultFilename,
-    SAVE_KEY, THEME_KEY
+    SAVE_KEY, THEME_KEY, SETTINGS_KEY
   };
 })();

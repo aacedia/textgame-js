@@ -9,6 +9,12 @@
   Сообщения:
     kind: "info"      — только в «Историю событий»;
     kind: "infoExtra" — в «Историю событий» и в «Информацию».
+
+  Потребности:
+    Если в state выставлено needsEnabled === false, applyNeeds не меняет
+    hunger/thirst/fatigue/mood и не начисляет урон здоровью. Эффекты,
+    которые напрямую меняют эти переменные (changeVariable/setVariable),
+    тоже пропускаются — иначе предметы и действия «тратили» бы мёртвые статы.
 */
 (() => {
     "use strict";
@@ -18,11 +24,26 @@
 
     const { deepClone, warn, validateEffectShape } = Rules;
 
+    // Переменные, которые относятся к системе потребностей.
+    // При needsEnabled === false эффекты на них игнорируются.
+    const NEED_VARS = new Set([
+        "health", "healthMax",
+        "stamina", "staminaMax",
+        "mood",
+        "hunger", "thirst", "fatigue"
+    ]);
+
     /* ---------- потребности ---------- */
 
     function applyNeeds(state, minutes, gameData) {
         const next = deepClone(state);
         const messages = [];
+
+        // Потребности отключены: не растут, урон не начисляется.
+        // Время при этом продолжает идти — это обрабатывает advanceTime.
+        if (next.needsEnabled === false) {
+            return { state: next, messages };
+        }
 
         const needsMax = Number(gameData.needsMax ?? 100);
         // Максимум здоровья может расти (например, от тренировок в парке),
@@ -166,6 +187,9 @@
             }
 
             case "changeVariable": {
+                // Потребности отключены — не трогаем связанные переменные.
+                if (next.needsEnabled === false && NEED_VARS.has(effect.name)) break;
+
                 const before = Number(next.variables[effect.name] || 0);
                 let after = before + effect.amount;
 
@@ -224,6 +248,9 @@
             }
 
             case "setVariable": {
+                // Потребности отключены — не трогаем связанные переменные.
+                if (next.needsEnabled === false && NEED_VARS.has(effect.name)) break;
+
                 next.variables[effect.name] = effect.value;
                 if (effect.name === "health" && Number(effect.value) <= 0 && !next.gameOver) {
                     next.gameOver = true;
@@ -233,6 +260,9 @@
             }
 
             case "setVariableFromVariable": {
+                // Потребности отключены — не трогаем связанные переменные.
+                if (next.needsEnabled === false && NEED_VARS.has(effect.name)) break;
+
                 next.variables[effect.name] = next.variables[effect.from];
                 break;
             }

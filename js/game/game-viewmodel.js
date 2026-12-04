@@ -113,6 +113,10 @@ window.Game = window.Game || {};
   /* ---------- иконки выживания ---------- */
 
   function buildSurvivalIconsVM(state) {
+    // Потребности отключены — иконки не имеют смысла: ни одна из них
+    // не будет меняться. Скрываем весь ряд.
+    if (state.needsEnabled === false) return [];
+
     const v = state.variables;
     const needsMax = Number(GAME_DATA.needsMax ?? 100);
     const moodMax = Number(GAME_DATA.moodMax ?? 100);
@@ -471,6 +475,7 @@ window.Game = window.Game || {};
     const v = state.variables;
     const needsMax = GAME_DATA.needsMax ?? 100;
     const moodMax = GAME_DATA.moodMax ?? 100;
+    const needsEnabled = state.needsEnabled !== false;
 
     // direction: "high" — плохо при высоких значениях (потребности);
     //            "low"  — плохо при низких значениях (health, stamina, mood).
@@ -497,18 +502,19 @@ window.Game = window.Game || {};
     // из состояния, а GAME_DATA.healthMax — только фолбэк.
     const healthMax = v.healthMax ?? GAME_DATA.healthMax ?? 100;
 
-    return {
-      name: ch.name || "",
-      avatar: ch.avatar || "",
-      avatarAlt: ch.avatarAlt || "",
-      description: ch.description || "",
-      bars: [
-        {
-          key: "health", label: "Здоровье",
-          value: health, max: healthMax, color: "health",
-          level: level(health, "low"),
-          tooltip: "При 0 — конец игры. Восстанавливается сном. Максимум можно повысить, катаясь на роликах в парке."
-        },
+    const bars = [];
+
+    // Здоровье — показываем всегда (это про гейм-овер).
+    bars.push({
+      key: "health", label: "Здоровье",
+      value: health, max: healthMax, color: "health",
+      level: level(health, "low"),
+      tooltip: "При 0 — конец игры. Восстанавливается сном. Максимум можно повысить, катаясь на роликах в парке."
+    });
+
+    // Остальные бары — только при включённых потребностях.
+    if (needsEnabled) {
+      bars.push(
         {
           key: "stamina", label: "Выносливость",
           value: stamina, max: staminaMax, color: "stamina",
@@ -539,7 +545,15 @@ window.Game = window.Game || {};
           level: level(fatigue, "high"),
           tooltip: "Растёт со временем. На 100 наносит урон здоровью. Снижается сном и отдыхом."
         }
-      ]
+      );
+    }
+
+    return {
+      name: ch.name || "",
+      avatar: ch.avatar || "",
+      avatarAlt: ch.avatarAlt || "",
+      description: ch.description || "",
+      bars
     };
   }
 

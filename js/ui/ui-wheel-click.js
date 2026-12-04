@@ -10,6 +10,8 @@
     </div>
 
   Правила:
+    - срабатывает только при включённой настройке
+      Save.readSettings().scrollClickEnabled === true;
     - один клик на один жест колеса, пауза 300 мс;
     - не срабатывает при Ctrl/Shift/Alt/Meta (это зум/горизонтальный скролл);
     - игнорирует :disabled и aria-disabled="true";
@@ -25,6 +27,19 @@
     const COOLDOWN_MS = 300;
 
     const lastFire = new WeakMap(); // element -> timestamp
+
+    function isScrollClickEnabled() {
+        // Настройка читается из localStorage на каждом событии.
+        // Если Save недоступен или настройки нет — считаем, что выключено.
+        if (typeof window.Save === "undefined" || typeof window.Save.readSettings !== "function") {
+            return false;
+        }
+        try {
+            return window.Save.readSettings().scrollClickEnabled === true;
+        } catch (e) {
+            return false;
+        }
+    }
 
     function isInteractiveTarget(el, container) {
         // Ищем ближайшую кнопку/ссылку/кликабельный элемент под курсором,
@@ -59,6 +74,9 @@
     }
 
     function onWheel(e) {
+        // Настройка выключена — обычная прокрутка, ничего не перехватываем.
+        if (!isScrollClickEnabled()) return;
+
         // Не перехватываем модификаторы — это не «левый клик», а зум/горизонталь.
         if (e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) return;
 

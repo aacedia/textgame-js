@@ -265,3 +265,13 @@
 :root[data-theme="light"] .cheat-input {
     background: var(--panel);
 }
+
+/* ---------- Настройки игры ---------- */
+
+:root[data-theme="light"] .settings-row:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+:root[data-theme="light"] .settings-hint {
+  opacity: 0.65;
+}

@@ -264,3 +264,58 @@ dialog::backdrop {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 11px;
 }
+
+
+/* ---------- Настройки игры ---------- */
+
+.settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 300px;
+  max-width: 460px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  padding: 8px 10px;
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.settings-row:hover {
+  background-color: rgba(127, 127, 127, 0.08);
+}
+
+.settings-row input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+.settings-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings-label {
+  font-weight: 600;
+  font-size: 1em;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.settings-hint {
+  font-size: 0.85em;
+  opacity: 0.7;
+  line-height: 1.35;
+  color: var(--muted);
+}

@@ -15,6 +15,8 @@
     UI.getTheme()
     UI.applyTheme(theme)
     UI.updateThemeButton()
+    UI.openSettingsDialog()
+    UI.closeSettingsDialog()
 
   viewModel:
     {
@@ -49,7 +51,7 @@ window.UI = (() => {
     applyTheme(savedTheme || "dark");
 
     // Кнопки панели «Управление»: сохранить, загрузить, экспорт, импорт,
-    // справка, чит-код, тема, выход в меню.
+    // справка, чит-код, настройки, тема, выход в меню.
     document.querySelectorAll("[data-command]").forEach(btn => {
       btn.addEventListener("click", () => {
         const cmd = btn.dataset.command;
@@ -71,6 +73,10 @@ window.UI = (() => {
           if (window.Save && window.Save.writeTheme) {
             window.Save.writeTheme(next);
           }
+        } else if (cmd === "settings") {
+          // Настройки игры: чисто UI-диалог, состояние игры трогает
+          // только через Game.applySettings (если он есть).
+          openSettingsDialog();
         } else {
           handlers.onCommand(cmd);
         }
@@ -117,6 +123,14 @@ window.UI = (() => {
       dlg.addEventListener("close", () => handlers.onCommand("dialogue:close"));
     }
 
+    // Закрытие диалога настроек по Esc: просто закрываем (без побочных эффектов).
+    const settingsDlg = $("settings-dialog");
+    if (settingsDlg) {
+      settingsDlg.addEventListener("close", () => {
+        // Настройки уже применены в onchange; здесь только страховка.
+      });
+    }
+
     // Делегируем инициализацию соседним модулям, если они есть.
     if (typeof UI.initSide === "function") UI.initSide(handlers);
     if (typeof UI.initControls === "function") UI.initControls(handlers);
@@ -149,6 +163,86 @@ window.UI = (() => {
       span.textContent = label;
     } else {
       btn.textContent = label;
+    }
+  }
+
+  /* ---------- настройки игры ---------- */
+
+  function readSettingsSafe() {
+    if (typeof window.Save !== "undefined" && typeof window.Save.readSettings === "function") {
+      const s = window.Save.readSettings();
+      return {
+        needsEnabled: s.needsEnabled === true,
+        scrollClickEnabled: s.scrollClickEnabled === true
+      };
+    }
+    return { needsEnabled: false, scrollClickEnabled: false };
+  }
+
+  function writeSettingsSafe(settings) {
+    if (typeof window.Save !== "undefined" && typeof window.Save.writeSettings === "function") {
+      window.Save.writeSettings(settings);
+    }
+  }
+
+  // Применяет настройки к текущей игре (через Game, если он есть).
+  // Game.applySettings зарегистрирован в game-commands.js.
+  function applySettingsNow(settings) {
+    writeSettingsSafe(settings);
+    if (typeof Game !== "undefined" && typeof Game.applySettings === "function") {
+      try {
+        Game.applySettings(settings);
+      } catch (e) {
+        console.warn("ui-core.js: Game.applySettings упал:", e);
+      }
+    }
+  }
+
+  function openSettingsDialog() {
+    const dlg = $("settings-dialog");
+    if (!dlg) {
+      console.warn("ui-core.js: #settings-dialog не найден.");
+      return;
+    }
+
+    const cbNeeds = $("settings-needs");
+    const cbScroll = $("settings-scroll-click");
+    const current = readSettingsSafe();
+
+    if (cbNeeds) cbNeeds.checked = current.needsEnabled === true;
+    if (cbScroll) cbScroll.checked = current.scrollClickEnabled === true;
+
+    const persistAndApply = () => {
+      const settings = {
+        needsEnabled: !!(cbNeeds && cbNeeds.checked),
+        scrollClickEnabled: !!(cbScroll && cbScroll.checked)
+      };
+      applySettingsNow(settings);
+    };
+
+    // onchange, а не addEventListener: повторный open не плодит слушателей.
+    if (cbNeeds) cbNeeds.onchange = persistAndApply;
+    if (cbScroll) cbScroll.onchange = persistAndApply;
+
+    const closeBtn = $("settings-close");
+    if (closeBtn) {
+      closeBtn.onclick = () => closeSettingsDialog();
+    }
+
+    if (typeof dlg.showModal === "function") {
+      if (!dlg.open) dlg.showModal();
+    } else {
+      dlg.setAttribute("open", "");
+    }
+  }
+
+  function closeSettingsDialog() {
+    const dlg = $("settings-dialog");
+    if (!dlg) return;
+    if (typeof dlg.close === "function" && dlg.open) {
+      dlg.close();
+    } else {
+      dlg.removeAttribute("open");
     }
   }
 
@@ -424,11 +518,6 @@ window.UI = (() => {
     actions.forEach(action => {
       const button = document.createElement("button");
 
-      // Иконка предмета (если действие выдаёт предмет).
-      const iconHtml = action.itemIconImage
-        ? `<img class="action-icon-img" src="${escapeHtml(action.itemIconImage)}" alt="">`
-        : (action.itemIcon ? `<span class="action-icon-emoji">${escapeHtml(action.itemIcon)}</span>` : "");
-
       // Кнопка «назад»: компактная, на всю ширину, без описания.
       if (action.type === "back") {
         button.className = "action action--back";
@@ -449,24 +538,37 @@ window.UI = (() => {
         ? `<span class="action-count" title="Нажато раз: ${action.count}">${action.count}</span>`
         : "";
 
+      // Иконка: картинка или эмодзи.
+      const iconHtml = action.itemIconImage
+        ? `<img class="action-icon-img" src="${escapeHtml(action.itemIconImage)}" alt="">`
+        : (action.itemIcon
+          ? `<span class="action-icon-emoji" aria-hidden="true">${escapeHtml(action.itemIcon)}</span>`
+          : "");
+
       const hintText = action.available
         ? (action.hint || "")
         : (action.unavailableReason || "Сейчас недоступно");
 
+      // Структура как в styles-actions.css:
+      // .action-head (flex) содержит иконку и .action-title (block),
+      // .hint идёт отдельным блоком ниже.
       button.innerHTML =
         `<span class="action-head">` +
         iconHtml +
         `<span class="action-title">${escapeHtml(action.label)}${countHtml}</span>` +
         `</span>` +
         `<span class="hint">${escapeHtml(hintText)}</span>`;
+
       button.title = action.available ? action.label : hintText;
 
       const img = button.querySelector(".action-icon-img");
       if (img) {
         img.onerror = () => {
-          const wrap = img.parentElement;
           if (action.itemIcon) {
-            wrap.innerHTML = `<span class="action-icon-emoji">${escapeHtml(action.itemIcon)}</span>`;
+            const span = document.createElement("span");
+            span.className = "action-icon-emoji";
+            span.textContent = action.itemIcon;
+            img.replaceWith(span);
           } else {
             img.remove();
           }
@@ -485,250 +587,154 @@ window.UI = (() => {
     });
   }
 
-  /* ---------- диалог выбора (например, сон) ---------- */
-
-  function openChoice(action) {
-    const dialog = $("dialog");
-    $("dialog-title").textContent = action.label;
-    $("dialog-body").replaceChildren();
-
-    const wrap = document.createElement("div");
-    wrap.className = "choice-list";
-    action.choices.forEach(choice => {
-      const b = document.createElement("button");
-      b.textContent = choice.label;
-      b.className = "choice-item";
-      b.addEventListener("click", () => {
-        dialog.close();
-        handlers.onAction(action.id + ":" + choice.minutes);
-      });
-      wrap.appendChild(b);
-    });
-    $("dialog-body").appendChild(wrap);
-
-    const actionsEl = $("dialog-actions");
-    actionsEl.replaceChildren();
-    const cancel = document.createElement("button");
-    cancel.textContent = "Отмена";
-    cancel.addEventListener("click", () => dialog.close());
-    actionsEl.appendChild(cancel);
-
-    dialog.showModal();
-  }
-
-  /* ---------- история событий ---------- */
+  /* ---------- история ---------- */
 
   function renderLog(entries, open) {
-    const toggle = $("log-toggle");
-    const body = $("log-body");
-    if (toggle && body) {
-      const isOpen = !!open;
-      toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
-      body.hidden = !isOpen;
-    }
-
     const root = $("log");
     if (!root) return;
     root.replaceChildren();
-    entries.slice(0, 10).forEach(entry => {
-      const div = document.createElement("div");
-      div.className = "logentry";
-      div.textContent = entry;
-      root.appendChild(div);
+    (entries || []).forEach(line => {
+      const p = document.createElement("p");
+      p.className = "logentry";
+      p.textContent = line;
+      root.appendChild(p);
     });
+
+    const body = $("log-body");
+    const toggle = $("log-toggle");
+    if (body) body.hidden = !open;
+    if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
-  /* ---------- «Игра окончена» ---------- */
+  /* ---------- оверлей «Игра окончена» ---------- */
 
-  function renderGameOver(active) {
+  function renderGameOver(gameOver) {
     const root = $("game-over");
     if (!root) return;
-    root.hidden = !active;
+    root.hidden = !gameOver;
   }
 
-  /* ---------- диалог ---------- */
+  /* ---------- диалог с NPC ---------- */
 
   function renderDialogue(dialogue) {
     const dlg = $("dialogue-dialog");
-    const body = $("dialogue-body");
-    const actions = $("dialogue-actions");
-    const nameEl = $("dialogue-name");
-    const avatarWrap = $("dialogue-avatar");
-    const avatarImg = $("dialogue-avatar-img");
-    const relationValue = $("dialogue-relation-value");
-    const relationFill = $("dialogue-relation-fill");
-    if (!dlg || !body || !actions) return;
+    if (!dlg) return;
 
     if (!dialogue) {
       if (dlg.open) dlg.close();
       return;
     }
 
-    // Шапка с аватаром и отношением.
-    if (dialogue.npc) {
-      if (nameEl) nameEl.textContent = dialogue.npc.name || "";
+    const name = $("dialogue-name");
+    const value = $("dialogue-relation-value");
+    const fill = $("dialogue-relation-fill");
+    const avatar = $("dialogue-avatar-img");
+    const body = $("dialogue-body");
+    const actions = $("dialogue-actions");
 
-      if (avatarWrap && avatarImg) {
-        const src = dialogue.npc.avatar || "";
-        const alt = dialogue.npc.avatarAlt || dialogue.npc.name || "";
-
-        if (!src) {
-          avatarImg.removeAttribute("src");
-          avatarImg.alt = "";
-          avatarImg.style.display = "none";
-          avatarImg.dataset.loaded = "";
-          avatarWrap.classList.add("dialogue-avatar--empty");
-          avatarWrap.replaceChildren(document.createTextNode("?"));
-        } else {
-          avatarWrap.classList.remove("dialogue-avatar--empty");
-
-          // Если это тот же аватар и он уже показан — не мигаем.
-          const alreadyShown =
-            avatarImg.getAttribute("src") === src &&
-            avatarImg.style.display !== "none" &&
-            avatarImg.dataset.loaded === "1";
-
-          if (!alreadyShown) {
-            // Показываем заглушку, пока грузится настоящий аватар.
-            const placeholder = document.createElement("img");
-            placeholder.className = "dialogue-avatar__loading";
-            placeholder.src = "assets/images/ui/loading.gif";
-            placeholder.alt = "";
-            avatarWrap.replaceChildren(placeholder);
-
-            const loader = new Image();
-            loader.onload = () => {
-              // Диалог мог уже смениться/закрыться — проверяем актуальность.
-              const state = Game.getState();
-              const cur = state.dialogue;
-              if (!cur) return;
-              const curData = (window.GAME_DATA.dialogues || {})[cur.id];
-              const curNpcId = curData && curData.npc ? curData.npc : cur.id;
-              const curNpc = window.GAME_DATA.character &&
-                window.GAME_DATA.character.npcs &&
-                window.GAME_DATA.character.npcs[curNpcId];
-              if (!curNpc || curNpc.avatar !== src) return;
-
-              avatarImg.src = src;
-              avatarImg.alt = alt;
-              avatarImg.style.display = "";
-              avatarImg.dataset.loaded = "1";
-              avatarWrap.classList.remove("dialogue-avatar--empty");
-              avatarWrap.replaceChildren(avatarImg);
-            };
-            loader.onerror = () => {
-              avatarImg.removeAttribute("src");
-              avatarImg.alt = "";
-              avatarImg.style.display = "none";
-              avatarImg.dataset.loaded = "";
-              avatarWrap.classList.add("dialogue-avatar--empty");
-              avatarWrap.replaceChildren(document.createTextNode("?"));
-            };
-            loader.src = src;
-          } else {
-            avatarImg.alt = alt;
-          }
-        }
-      }
-
-      if (relationValue && dialogue.relationship) {
-        relationValue.textContent = `${dialogue.relationship.value}/${dialogue.relationship.max}`;
-      }
-      if (relationFill && dialogue.relationship) {
-        relationFill.style.width = dialogue.relationship.pct + "%";
-      }
+    if (name) name.textContent = dialogue.npc.name;
+    if (value) value.textContent = dialogue.relationship.value;
+    if (fill) fill.style.width = `${dialogue.relationship.pct}%`;
+    if (avatar) {
+      avatar.src = dialogue.npc.avatar || "";
+      avatar.alt = dialogue.npc.avatarAlt || dialogue.npc.name;
     }
 
-    body.textContent = dialogue.text || "";
-    actions.replaceChildren();
-    (dialogue.choices || []).forEach(choice => {
-      const b = document.createElement("button");
-      b.className = "dialogue-choice";
-      if (choice.iconImage) {
-        const img = document.createElement("img");
-        img.className = "dialogue-choice__icon";
-        img.src = choice.iconImage;
-        img.alt = "";
-        img.onerror = () => img.remove();
-        b.appendChild(img);
-      } else if (choice.icon) {
-        const span = document.createElement("span");
-        span.className = "dialogue-choice__icon-emoji";
-        span.textContent = choice.icon;
-        b.appendChild(span);
-      }
-      const label = document.createElement("span");
-      label.className = "dialogue-choice__label";
-      label.textContent = choice.text;
-      b.appendChild(label);
-      b.addEventListener("click", () => {
-        handlers.onCommand("dialogue:choose:" + choice.index);
-      });
-      actions.appendChild(b);
-    });
+    if (body) {
+      body.replaceChildren();
+      const p = document.createElement("p");
+      p.className = "dialogue-text";
+      p.textContent = dialogue.text || "";
+      body.appendChild(p);
+    }
 
-    if (!dlg.open) dlg.showModal();
+    if (actions) {
+      actions.replaceChildren();
+      (dialogue.choices || []).forEach(choice => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dialogue-choice";
+        btn.innerHTML = (choice.iconImage
+          ? `<img class="dialogue-choice__icon" src="${escapeHtml(choice.iconImage)}" alt="">`
+          : (choice.icon ? `<span class="dialogue-choice__icon">${escapeHtml(choice.icon)}</span>` : ""))
+          + `<span class="dialogue-choice__label">${escapeHtml(choice.text || "")}</span>`;
+        btn.addEventListener("click", () => handlers.onCommand(`dialogue:choose:${choice.index}`));
+        actions.appendChild(btn);
+      });
+    }
+
+    if (!dlg.open && typeof dlg.showModal === "function") {
+      dlg.showModal();
+    }
   }
 
-  /* ---------- диалоги ---------- */
+  /* ---------- диалог общего назначения ---------- */
 
+  // Кнопки: [{ label, primary?, action? }]
   function showDialog(title, body, buttons) {
-    $("dialog-title").textContent = title;
-    $("dialog-body").textContent = body;
-    const root = $("dialog-actions");
-    root.replaceChildren();
-    (buttons || []).forEach(({ label, action, primary = false }) => {
-      const b = document.createElement("button");
-      b.textContent = label;
-      if (primary) b.style.borderColor = "var(--accent)";
-      b.addEventListener("click", () => { $("dialog").close(); if (action) action(); });
-      root.appendChild(b);
+    const dlg = $("dialog");
+    if (!dlg) return;
+
+    const titleEl = $("dialog-title");
+    const bodyEl = $("dialog-body");
+    const actionsEl = $("dialog-actions");
+    if (!titleEl || !bodyEl || !actionsEl) return;
+
+    titleEl.textContent = title || "";
+    bodyEl.textContent = body || "";
+    actionsEl.replaceChildren();
+
+    (buttons || [{ label: "OK", primary: true }]).forEach(cfg => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = cfg.label || "OK";
+      if (cfg.primary) btn.className = "primary";
+      btn.addEventListener("click", () => {
+        dlg.close();
+        if (typeof cfg.action === "function") {
+          try { cfg.action(); } catch (e) { console.warn("showDialog action:", e); }
+        }
+      });
+      actionsEl.appendChild(btn);
     });
-    $("dialog").showModal();
+
+    if (!dlg.open && typeof dlg.showModal === "function") {
+      dlg.showModal();
+    }
   }
 
   /* ---------- чит-диалог ---------- */
 
   function openCheatDialog() {
-    const dialog = $("cheat-dialog");
+    const dlg = $("cheat-dialog");
+    if (!dlg) return;
+
     const input = $("cheat-input");
     const apply = $("cheat-apply");
     const cancel = $("cheat-cancel");
-    if (!dialog || !input || !apply || !cancel) return;
 
-    input.value = "";
+    if (input) input.value = "";
 
-    let submitted = false;
-    const onSubmit = () => {
-      if (submitted) return;
-      submitted = true;
-      const command = input.value.trim();
-      dialog.close();
-      if (command) {
-        setTimeout(() => handlers.onCommand("cheat:apply:" + command), 0);
-      }
-    };
+    if (apply) {
+      apply.onclick = () => {
+        const cmd = input ? input.value : "";
+        dlg.close();
+        if (cmd.trim()) handlers.onCommand(`cheat:apply:${cmd}`);
+      };
+    }
+    if (cancel) {
+      cancel.onclick = () => dlg.close();
+    }
+    if (input) {
+      input.onkeydown = e => {
+        if (e.key === "Enter" && apply) apply.click();
+      };
+    }
 
-    apply.onclick = e => {
-      e.preventDefault();
-      onSubmit();
-    };
-    cancel.onclick = e => {
-      e.preventDefault();
-      dialog.close();
-    };
-    input.onkeydown = e => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        onSubmit();
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        dialog.close();
-      }
-    };
-
-    dialog.showModal();
-    input.focus();
+    if (!dlg.open && typeof dlg.showModal === "function") {
+      dlg.showModal();
+    }
+    if (input) input.focus();
   }
 
   /* ---------- экспорт ---------- */
@@ -742,6 +748,8 @@ window.UI = (() => {
     getHandlers,
     getTheme,
     applyTheme,
-    updateThemeButton
+    updateThemeButton,
+    openSettingsDialog,
+    closeSettingsDialog
   };
 })();

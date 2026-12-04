@@ -49,6 +49,7 @@
                 <button data-command="import">Импорт из файла</button>
                 <button data-command="help">Справка</button>
                 <button data-command="cheat">Чит-код</button>
+                <button data-command="settings">Настройки</button>
                 <button data-command="theme" class="menubutton-theme">
                   <img class="menubutton-theme__icon" src="assets/images/ui/theme.png" alt="">
                   <span class="menubutton-theme__label">Тема: тёмная</span>
@@ -138,6 +139,29 @@
     <div class="dialogactions">
       <button id="cheat-cancel">Отмена</button>
       <button id="cheat-apply" class="primary">Применить</button>
+    </div>
+  </dialog>
+  <dialog id="settings-dialog">
+    <div class="dialoghead">Настройки</div>
+    <div class="dialogbody settings-body">
+      <label class="settings-row">
+        <input type="checkbox" id="settings-needs">
+        <span class="settings-text">
+          <span class="settings-label">Потребности</span>
+          <span class="settings-hint">Голод, жажда, усталость, выносливость, настроение и их влияние на игру</span>
+        </span>
+      </label>
+      <label class="settings-row">
+        <input type="checkbox" id="settings-scroll-click">
+        <span class="settings-text">
+          <span class="settings-label">Прокрутка вниз колёсиком = левый клик</span>
+          <span class="settings-hint">Крутите колесо над действием или ссылкой — сработает как нажатие левой кнопкой
+            мыши</span>
+        </span>
+      </label>
+    </div>
+    <div class="dialogactions">
+      <button id="settings-close" class="primary">Готово</button>
     </div>
   </dialog>
   <dialog id="dialogue-dialog">
