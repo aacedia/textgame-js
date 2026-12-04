@@ -37,6 +37,31 @@ dialog::backdrop {
   line-height: 1.55;
   max-height: 70vh;
   overflow-y: auto;
+
+  /* Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* WebKit (Chrome, Safari, Edge) */
+.dialogbody::-webkit-scrollbar {
+  width: 8px;
+}
+
+.dialogbody::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dialogbody::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.dialogbody::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+  background-clip: padding-box;
 }
 
 .dialogbody p {
@@ -441,7 +466,7 @@ dialog::backdrop {
 
 /* Клавиатурная доступность: при фокусе на скрытом radio
    подсвечиваем родительский label. */
-.settings-avatar input[type="radio"]:focus-visible + .settings-avatar__img {
+.settings-avatar input[type="radio"]:focus-visible+.settings-avatar__img {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
   border-radius: 6px;
