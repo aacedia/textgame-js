@@ -275,3 +275,7 @@
 :root[data-theme="light"] .settings-hint {
   opacity: 0.65;
 }
+
+:root[data-theme="light"] .settings-input {
+  background: var(--panel);
+}

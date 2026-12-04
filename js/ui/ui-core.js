@@ -173,10 +173,11 @@ window.UI = (() => {
       const s = window.Save.readSettings();
       return {
         needsEnabled: s.needsEnabled === true,
-        scrollClickEnabled: s.scrollClickEnabled === true
+        scrollClickEnabled: s.scrollClickEnabled === true,
+        playerName: typeof s.playerName === "string" ? s.playerName : ""
       };
     }
-    return { needsEnabled: false, scrollClickEnabled: false };
+    return { needsEnabled: false, scrollClickEnabled: false, playerName: "" };
   }
 
   function writeSettingsSafe(settings) {
@@ -207,22 +208,46 @@ window.UI = (() => {
 
     const cbNeeds = $("settings-needs");
     const cbScroll = $("settings-scroll-click");
+    const inputName = $("settings-player-name");
     const current = readSettingsSafe();
 
     if (cbNeeds) cbNeeds.checked = current.needsEnabled === true;
     if (cbScroll) cbScroll.checked = current.scrollClickEnabled === true;
+    if (inputName) inputName.value = current.playerName;
 
     const persistAndApply = () => {
       const settings = {
         needsEnabled: !!(cbNeeds && cbNeeds.checked),
-        scrollClickEnabled: !!(cbScroll && cbScroll.checked)
+        scrollClickEnabled: !!(cbScroll && cbScroll.checked),
+        playerName: inputName ? String(inputName.value || "") : ""
       };
       applySettingsNow(settings);
     };
 
-    // onchange, а не addEventListener: повторный open не плодит слушателей.
+    // onchange/oninput, а не addEventListener: повторный open не плодит слушателей.
     if (cbNeeds) cbNeeds.onchange = persistAndApply;
     if (cbScroll) cbScroll.onchange = persistAndApply;
+
+    // Имя: сохраняем по input (живое обновление в панели персонажа),
+    // но без спама в localStorage — debounce 250 мс.
+    if (inputName) {
+      let nameTimer = null;
+      inputName.oninput = () => {
+        if (nameTimer) clearTimeout(nameTimer);
+        nameTimer = setTimeout(() => {
+          nameTimer = null;
+          persistAndApply();
+        }, 250);
+      };
+      // Enter в поле — применить сразу.
+      inputName.onkeydown = (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (nameTimer) { clearTimeout(nameTimer); nameTimer = null; }
+          persistAndApply();
+        }
+      };
+    }
 
     const closeBtn = $("settings-close");
     if (closeBtn) {

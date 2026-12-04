@@ -319,3 +319,32 @@ dialog::backdrop {
   line-height: 1.35;
   color: var(--muted);
 }
+
+/* Строка настроек, в которой контрол идёт под подписью (имя персонажа). */
+.settings-row--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.settings-input {
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--panel-2);
+  color: var(--text);
+  box-sizing: border-box;
+}
+
+.settings-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.settings-input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}

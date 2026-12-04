@@ -108,11 +108,12 @@ window.Save = (() => {
 
   // Возвращает настройки с гарантированными значениями по умолчанию.
   // При отсутствии/повреждении данных — все настройки в дефолтном состоянии.
-  // Дефолт: потребности выключены, клик колёсиком выключен.
+  // Дефолт: потребности выключены, клик колёсиком выключен, имя пустое.
   function readSettings() {
     const defaults = {
       needsEnabled: false,
-      scrollClickEnabled: false
+      scrollClickEnabled: false,
+      playerName: ""
     };
     let raw;
     try {
@@ -126,9 +127,9 @@ window.Save = (() => {
       if (!parsed || typeof parsed !== "object") return { ...defaults };
       return {
         ...defaults,
-        // Явное false — выключаем; отсутствие поля — дефолт (тоже false).
         needsEnabled: parsed.needsEnabled === true,
-        scrollClickEnabled: parsed.scrollClickEnabled === true
+        scrollClickEnabled: parsed.scrollClickEnabled === true,
+        playerName: typeof parsed.playerName === "string" ? parsed.playerName.slice(0, 60) : ""
       };
     } catch (e) {
       return { ...defaults };
@@ -139,7 +140,10 @@ window.Save = (() => {
     try {
       const payload = {
         needsEnabled: !!(settings && settings.needsEnabled === true),
-        scrollClickEnabled: !!(settings && settings.scrollClickEnabled === true)
+        scrollClickEnabled: !!(settings && settings.scrollClickEnabled === true),
+        playerName: (settings && typeof settings.playerName === "string")
+          ? settings.playerName.slice(0, 60)
+          : ""
       };
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(payload));
       return { ok: true };

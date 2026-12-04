@@ -548,8 +548,13 @@ window.Game = window.Game || {};
       );
     }
 
+    // Имя: пользовательское из настроек, иначе — из GAME_DATA.character.name,
+    // иначе — «Студент». trim() убирает случайные пробелы по краям.
+    const customName = typeof state.playerName === "string" ? state.playerName.trim() : "";
+    const displayName = customName || ch.name || "Студент";
+
     return {
-      name: ch.name || "",
+      name: displayName,
       avatar: ch.avatar || "",
       avatarAlt: ch.avatarAlt || "",
       description: ch.description || "",

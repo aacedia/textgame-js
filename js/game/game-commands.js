@@ -140,31 +140,38 @@ window.Game = window.Game || {};
     if (!current) return;
 
     const needsEnabled = !(settings && settings.needsEnabled === false);
-    if (current.needsEnabled === needsEnabled) return;
+    const needsChanged = current.needsEnabled !== needsEnabled;
 
-    if (!needsEnabled) {
-      // Выключаем потребности: замораживаем их на комфортных значениях,
-      // чтобы при повторном включении игрок не получил «отложенный» голод
-      // за все прошедшие часы.
-      const staminaMax = Number(current.variables.staminaMax ?? GAME_DATA.staminaMax ?? 100);
-      const moodMax = Number(GAME_DATA.moodMax ?? 100);
-      Game.patchState({
-        needsEnabled: false,
-        variables: {
+    const nextPlayerName = (settings && typeof settings.playerName === "string")
+      ? settings.playerName.trim().slice(0, 40)
+      : "";
+    const playerNameChanged = (current.playerName || "") !== nextPlayerName;
+
+    if (!needsChanged && !playerNameChanged) return;
+
+    const patch = {};
+
+    if (needsChanged) {
+      patch.needsEnabled = needsEnabled;
+      if (!needsEnabled) {
+        const staminaMax = Number(current.variables.staminaMax ?? GAME_DATA.staminaMax ?? 100);
+        const moodMax = Number(GAME_DATA.moodMax ?? 100);
+        patch.variables = {
           ...current.variables,
           hunger: 0,
           thirst: 0,
           fatigue: 0,
           mood: moodMax,
           stamina: staminaMax
-        }
-      });
-    } else {
-      // Включаем обратно: оставляем значения как есть (они заморожены
-      // на комфортных, так что шока не будет).
-      Game.patchState({ needsEnabled: true });
+        };
+      }
     }
 
+    if (playerNameChanged) {
+      patch.playerName = nextPlayerName;
+    }
+
+    Game.patchState(patch);
     Game.render();
   }
 
@@ -367,6 +374,7 @@ window.Game = window.Game || {};
       : [];
     merged.flags = Object.assign({}, base.flags, merged.flags || {});
     merged.variables = Object.assign({}, base.variables, merged.variables || {});
+
     // Старые сохранения могут не содержать healthMax — подставляем стартовый максимум,
     // чтобы прокачка здоровья работала от 50, а не от 0.
     if (merged.variables.healthMax == null) {
@@ -386,6 +394,18 @@ window.Game = window.Game || {};
         : { needsEnabled: false };
       merged.needsEnabled = settings.needsEnabled === true;
     }
+
+    // Имя персонажа: если в снимке его нет — подставляем текущую
+    // глобальную настройку. Пустая строка — валидное значение
+    // («использовать имя по умолчанию»), поэтому проверяем тип.
+    if (typeof merged.playerName !== "string") {
+      const settings = (typeof Save.readSettings === "function")
+        ? Save.readSettings()
+        : { playerName: "" };
+      merged.playerName = typeof settings.playerName === "string" ? settings.playerName : "";
+    }
+    // Обрезаем на всякий случай (защита от ручной правки снимка).
+    merged.playerName = merged.playerName.trim().slice(0, 40);
 
     if (!VALID_TABS.includes(merged.uiTab)) {
       merged.uiTab = "quests";

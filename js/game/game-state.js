@@ -27,12 +27,15 @@ window.Game = window.Game || {};
     if (typeof Save !== "undefined" && Save && typeof Save.readSettings === "function") {
       try {
         const s = Save.readSettings();
-        return { needsEnabled: s.needsEnabled === true };
+        return {
+          needsEnabled: s.needsEnabled === true,
+          playerName: typeof s.playerName === "string" ? s.playerName : ""
+        };
       } catch (e) {
-        return { needsEnabled: false };
+        return { needsEnabled: false, playerName: "" };
       }
     }
-    return { needsEnabled: false };
+    return { needsEnabled: false, playerName: "" };
   }
 
   function freshState() {
@@ -41,11 +44,9 @@ window.Game = window.Game || {};
     if (!base.streakAction) base.streakAction = null;
     if (base.streakCount == null) base.streakCount = 0;
 
-    // Настройка «потребности» — глобальная для браузера, но хранится
-    // в каждом состоянии, чтобы правила оставались чистыми функциями
-    // и знали только про state.
     const settings = readSettingsSafe();
     base.needsEnabled = settings.needsEnabled === true;
+    base.playerName = typeof settings.playerName === "string" ? settings.playerName : "";
 
     return base;
   }
