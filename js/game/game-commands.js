@@ -692,9 +692,9 @@ window.Game = window.Game || {};
     return {
       hasSave: Save.exists(),
       message: "",
-      logo: "",
-      logoAlt: "",
-      title: "Жизнь студента"
+      logo: GAME_DATA.meta?.logo || "",
+      logoAlt: GAME_DATA.meta?.logoAlt || "",
+      title: GAME_DATA.meta?.title || "Игра"
     };
   }
 

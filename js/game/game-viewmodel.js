@@ -388,78 +388,90 @@ window.Game = window.Game || {};
 
   function buildQuestsVM() {
     const state = Game.getState();
+    const Q = window.QUESTS || {};
+    const quests = [];
+
     const classDoneToday = state.variables.lastClassDay === state.variables.day;
-    const notebookDone = Rules.hasItem(state, "notebook");
     const pending = Number(state.variables.pendingStipend) || 0;
     const date = Rules.formatDate(state.variables.day, GAME_DATA);
     const isWeekend = date.weekdayIndex === 5 || date.weekdayIndex === 6;
-    const quests = [];
 
     const knowledge = Number(state.variables.knowledge) || 0;
     const previewGrade = Math.min(5, 3 + Math.floor(knowledge / 50));
     const lastGrade = Number(state.variables.lastGrade) || 0;
 
-    if (pending >= 500) {
+    const vars = {
+      pending,
+      previewGrade,
+      lastGrade
+    };
+
+    // 1. Стипендия.
+    if (Q.stipend && pending >= Number(Q.stipend.threshold || 0)) {
       quests.push({
         done: false,
         active: true,
-        title: "Стипендия",
-        text: `Забери накопленное в офисе администрации (${pending} ¥).`,
-        hint: "Университет · офис администрации"
+        title: Q.stipend.title,
+        text: interpolateQuest(Q.stipend.text, vars),
+        hint: interpolateQuest(Q.stipend.hint, vars)
       });
     }
 
+    // 2. Заказы в библиотеке.
     const orderType = state.variables.orderType;
-    if (orderType) {
-      const orderInfo = {
-        easy: { title: "Заказ: реферат", text: "Выполни обычный заказ в библиотеке (60 ¥).", hint: "Библиотека · 1 час" },
-        hard: { title: "Заказ: срочная курсовая", text: "Выполни срочный заказ в библиотеке (200 ¥).", hint: "Библиотека · 2 часа · риск" },
-        creative: { title: "Заказ: музыка для клуба", text: "Подбери музыку для вечеринки в библиотеке (100 ¥).", hint: "Библиотека · 1 час" }
-      }[orderType];
-      if (orderInfo) {
+    if (orderType && Q.orders && Q.orders[orderType]) {
+      const order = Q.orders[orderType];
+      quests.push({
+        done: false,
+        active: true,
+        title: order.title,
+        text: interpolateQuest(order.text, vars),
+        hint: interpolateQuest(order.hint, vars)
+      });
+    }
+
+    // 3. Блокнот.
+    if (Q.notebook && !Rules.hasItem(state, Q.notebook.requiredItem)) {
+      quests.push({
+        done: false,
+        active: true,
+        title: Q.notebook.title,
+        text: interpolateQuest(Q.notebook.text, vars),
+        hint: interpolateQuest(Q.notebook.hint, vars)
+      });
+    }
+
+    // 4. Занятие (всегда, с разным текстом).
+    if (Q.class) {
+      const c = Q.class;
+      if (isWeekend) {
+        quests.push({
+          done: true,
+          active: false,
+          title: c.title,
+          text: interpolateQuest(c.weekend.text, vars),
+          hint: interpolateQuest(c.weekend.hint, vars)
+        });
+      } else if (classDoneToday) {
+        quests.push({
+          done: true,
+          active: false,
+          title: c.title,
+          text: interpolateQuest(c.done.text, vars),
+          hint: interpolateQuest(c.done.hint, vars)
+        });
+      } else {
         quests.push({
           done: false,
           active: true,
-          title: orderInfo.title,
-          text: orderInfo.text,
-          hint: orderInfo.hint
+          title: c.title,
+          text: interpolateQuest(c.todo.text, vars),
+          hint: interpolateQuest(c.todo.hint, vars)
         });
       }
     }
 
-    if (!notebookDone) {
-      quests.push({
-        done: false,
-        active: true,
-        title: "Блокнот",
-        text: "Купи блокнот в магазине — без него не пустят на занятие.",
-        hint: "Магазин · 100 ¥"
-      });
-    }
-
-    if (isWeekend) {
-      quests.push({
-        done: true,
-        active: false,
-        title: "Занятие",
-        text: "Сегодня занятий нет.",
-        hint: `Ооценка знаний: ${previewGrade}`
-      });
-    } else {
-      quests.push({
-        done: classDoneToday,
-        active: !classDoneToday,
-        title: "Занятие",
-        text: classDoneToday
-          ? `Занятие посещено. Оценка: ${lastGrade || "—"}.`
-          : "Посети занятие в университете.",
-        hint: classDoneToday
-          ? "Готово"
-          : `Университет · один раз в день · оценка знаний: ${previewGrade}`
-      });
-    }
-
-    // Иконка для заданий: активным — info, выполненным — done.
+    // Иконки: активным — info, выполненным — done.
     quests.forEach(q => {
       q.iconImage = q.done
         ? "assets/images/ui/done.png"
@@ -467,6 +479,14 @@ window.Game = window.Game || {};
     });
 
     return { type: "quests", quests };
+  }
+
+  // Подставляет {varName} из vars в строку. Используется для текстов квестов,
+  // где нужны значения вроде pendingStipend, previewGrade, lastGrade.
+  function interpolateQuest(text, vars) {
+    return String(text || "").replace(/\{(\w+)\}/g, (_, key) => {
+      return vars[key] != null ? String(vars[key]) : `{${key}}`;
+    });
   }
 
   /* ---------- персонаж ---------- */
