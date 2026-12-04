@@ -32,7 +32,6 @@ window.GAME_DATA = {
   start: "apartment",
   startDate: { year: 2026, month: 9, day: 1 },
   weekdays: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
-
   initialState: {
     location: "apartment",
     inventory: [],
@@ -114,5 +113,34 @@ window.GAME_DATA = {
     perHighNeed: 5,
     highNeedThreshold: 80,
     lowMoodMultiplier: 1.5
-  }
+  },
+  // Человекочитаемые имена переменных для сообщений о недоступности
+  // действий («Нужно: деньги 500 ¥», «Уже достигнуто: выносливость 10» и т.п.).
+  // Ключ — имя переменной в state.variables.
+  // name   — отображаемое имя («деньги», «выносливость»).
+  // suffix — суффикс для числовых требований (« ¥», « выносливости»).
+  //          Может быть пустым, если суффикс не нужен.
+  // forNot — (опционально) текст для «уже достигнуто», если он отличается
+  //          от стандартного. Например, для knowledge — «Полностью подготовлен».
+  variableLabels: {
+    money: { name: "деньги", suffix: " ¥" },
+    stamina: { name: "выносливость", suffix: " выносливости" },
+    staminaMax: { name: "макс. выносливость", suffix: " выносливости (макс.)" },
+    health: { name: "здоровье", suffix: " здоровья" },
+    healthMax: { name: "макс. здоровье", suffix: " здоровья (макс.)" },
+    hunger: { name: "голод", suffix: " голода" },
+    thirst: { name: "жажда", suffix: " жажды" },
+    fatigue: { name: "усталость", suffix: " усталости" },
+    mood: { name: "настроение", suffix: " настроения" },
+    foodPortions: { name: "порции еды", suffix: " порций еды" },
+    knowledge: {
+      name: "знаний",
+      suffix: " знаний",
+      forNot: "Полностью подготовлен"
+    },
+    day: { name: "день", suffix: "" },
+    minutes: { name: "время", suffix: "" },
+    classesAttended: { name: "посещённые занятия", suffix: "" },
+    pendingStipend: { name: "накопленная стипендия", suffix: " ¥" }
+  },
 };

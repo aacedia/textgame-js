@@ -175,56 +175,31 @@
         return null;
     }
 
+    // Человекочитаемое имя переменной для сообщений о недоступности.
+    // Читает GAME_DATA.variableLabels; служебные переменные → "".
+    function describeVariableName(name) {
+        const labels = (window.GAME_DATA && window.GAME_DATA.variableLabels) || {};
+        const entry = labels[name];
+        return entry && entry.name ? entry.name : "";
+    }
+
     // Человекочитаемое описание требования к переменной (>= value).
     // forNot=true — сообщение в стиле «уже достигнуто».
     function describeVariableAtLeast(name, value, forNot) {
-        const suffix =
-            name === "money" ? " ¥" :
-                name === "stamina" ? " выносливости" :
-                    name === "health" ? " здоровья" :
-                        name === "hunger" ? " голода" :
-                            name === "thirst" ? " жажды" :
-                                name === "fatigue" ? " усталости" :
-                                    name === "foodPortions" ? " порций еды" :
-                                        name === "staminaMax" ? " выносливости (макс.)" :
-                                            name === "healthMax" ? " здоровья (макс.)" :
-                                                name === "knowledge" ? " знаний" : "";
-        const label = describeVariableName(name);
-        if (forNot) {
-            if (name === "knowledge") {
-                return "Полностью подготовлен";
-            }
-            return label
-                ? `Уже достигнуто: ${label} ${value}${suffix}`
-                : `Уже достигнуто: ${value}`;
-        }
-        return label
-            ? `Нужно: ${label} ${value}${suffix}`
-            : `Нужно ${value}${suffix}`;
-    }
+        const labels = (window.GAME_DATA && window.GAME_DATA.variableLabels) || {};
+        const entry = labels[name] || {};
+        const label = entry.name || "";
+        const suffix = entry.suffix || "";
 
-    // Человекочитаемое имя переменной для сообщений о недоступности.
-    function describeVariableName(name) {
-        switch (name) {
-            case "money": return "деньги";
-            case "stamina": return "выносливость";
-            case "staminaMax": return "макс. выносливость";
-            case "health": return "здоровье";
-            case "healthMax": return "макс. здоровье";
-            case "hunger": return "голод";
-            case "thirst": return "жажда";
-            case "fatigue": return "усталость";
-            case "mood": return "настроение";
-            case "foodPortions": return "порции еды";
-            case "day": return "день";
-            case "minutes": return "время";
-            case "classesAttended": return "посещённые занятия";
-            case "pendingStipend": return "накопленная стипендия";
-            default:
-                // Служебные переменные (orderType, lastXxxDay и т.п.)
-                // не должны всплывать в подсказках.
-                return "";
+        // Если есть суффикс-падеж — используем «30 выносливости».
+        // Если нет — «день 5» (имя + число).
+        const tail = suffix ? `${value}${suffix}` : `${label} ${value}`.trim();
+
+        if (forNot) {
+            if (entry.forNot) return entry.forNot;
+            return `Уже достигнуто: ${tail}`;
         }
+        return `Нужно: ${tail}`;
     }
 
     Object.assign(window.Rules, {
