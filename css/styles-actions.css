@@ -1,6 +1,9 @@
 /*
   Панель «Доступные действия»: сетка кнопок и их внутренняя структура.
   Тёмная тема: приглушённые акцентные полосы, тёмный фон у «недавнего» действия.
+
+  Раскладка кнопки: заголовок и подсказка — слева, иконка — справа
+  на всю высоту кнопки (grid-области title/hint слева, icon справа).
 */
 .actions {
   padding: 13px;
@@ -66,26 +69,68 @@
   font-weight: 500;
 }
 
-.action-title {
-  display: block;
-  font-weight: 650;
-  color: var(--text);
-}
+/* ---------- Базовая раскладка кнопки действия ---------- */
 
-.hint {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 2px;
-}
-
-/* Цветные полосы по категории действия — приглушённые под тёмную тему */
+/*
+  Grid: текст (title + hint) слева, иконка справа на всю высоту.
+  У кнопок без иконки правая колонка просто пустует —
+  заголовок и подсказка занимают левую часть.
+*/
 .action {
   border-left-width: 4px;
   border-left-style: solid;
   border-left-color: var(--border);
+
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "title icon"
+    "hint  icon";
+  column-gap: 10px;
+  row-gap: 2px;
+  align-items: center;
+  justify-items: start;
+  text-align: left;
 }
 
+.action-title {
+  grid-area: title;
+  display: block;
+  font-weight: 650;
+  color: var(--text);
+  align-self: end;
+}
+
+.hint {
+  grid-area: hint;
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 0;
+  align-self: start;
+}
+
+/* Счётчик нажатий — прижат к заголовку */
+.action-count {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  vertical-align: middle;
+  transform: translateY(-1px);
+}
+
+.action--recent .action-count {
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--accent-3);
+}
+
+/* Цветные полосы по категории действия — приглушённые под тёмную тему */
 .action--move {
   border-left-color: #5a7a8a;
 }
@@ -120,33 +165,19 @@
   border-color: var(--accent);
 }
 
-/* Счётчик нажатий */
-.action-count {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 1px 7px;
-  border-radius: 99px;
-  background: rgba(0, 0, 0, 0.35);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.35;
-  vertical-align: middle;
-  transform: translateY(-1px);
-}
-
-.action--recent .action-count {
-  background: rgba(0, 0, 0, 0.5);
-  color: var(--accent-3);
-}
-
-/* Кнопка «назад» — на всю ширину, в общей цветовой гамме действий */
+/* Кнопка «назад» — на всю ширину, в общей цветовой гамме действий.
+   Иконки у «назад» обычно нет — одна колонка, текст по центру. */
 .action--back {
   grid-column: 1 / -1;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "title"
+    "hint";
   padding: 6px 12px;
   text-align: center;
   font-size: 13px;
   border-left-color: #5a7a8a;
+  justify-items: center;
 }
 
 .action--back .action-title {
@@ -163,22 +194,50 @@
   color: var(--accent-3);
 }
 
-/* Иконка предмета на кнопке действия */
+/* ---------- Иконка действия справа, на всю высоту кнопки ---------- */
+
+/*
+  .action-head — обёртка иконки. Растягиваем на обе grid-строки
+  (title/hint), центрируем содержимое по вертикали и горизонтали.
+  Если разметка кладёт иконку прямо в .action (без .action-head),
+  правило ниже для .action > .action-icon-img / -emoji тоже сработает.
+*/
 .action-head {
+  grid-area: icon;
   display: flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  align-self: stretch;
+  height: 100%;
+  min-height: 100%;
 }
 
 .action-icon-img {
-  width: 20px;
-  height: 20px;
+  width: 100%;
+  height: 100%;
+  max-width: 40px;          /* чтобы не раздувалась на высоких кнопках */
+  max-height: 100%;
   object-fit: contain;
-  flex: 0 0 auto;
+  display: block;
 }
 
 .action-icon-emoji {
-  font-size: 16px;
+  font-size: 28px;          /* крупнее эмодзи-иконки */
   line-height: 1;
-  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* Если иконка лежит прямо в .action, без .action-head */
+.action > .action-icon-img,
+.action > .action-icon-emoji {
+  grid-area: icon;
+  align-self: stretch;
+  justify-self: center;
+  width: 100%;
+  height: 100%;
+  max-width: 40px;
+  object-fit: contain;
 }

@@ -693,14 +693,14 @@ window.UI = (() => {
         : (action.unavailableReason || "Сейчас недоступно");
 
       // Структура как в styles-actions.css:
-      // .action-head (flex) содержит иконку и .action-title (block),
-      // .hint идёт отдельным блоком ниже.
+      // .action-title и .hint — прямые дети .action (grid-области title/hint),
+      // .action-head содержит только иконку (grid-область icon).
       button.innerHTML =
+        `<span class="action-title">${escapeHtml(action.label)}${countHtml}</span>` +
+        `<span class="hint">${escapeHtml(hintText)}</span>` +
         `<span class="action-head">` +
         iconHtml +
-        `<span class="action-title">${escapeHtml(action.label)}${countHtml}</span>` +
-        `</span>` +
-        `<span class="hint">${escapeHtml(hintText)}</span>`;
+        `</span>`;
 
       button.title = action.available ? action.label : hintText;
 
