@@ -102,21 +102,24 @@ Object.assign(window.GAME_DATA.locations, {
                     },
                     {
                         effects: [
-                            { type: "setVariable", name: "orderType", value: "easy" }
+                            { type: "setVariable", name: "orderType", value: "easy" },
+                            { type: "setFlag", flag: "findJob_done", value: true }
                         ],
                         text: "Тебе попадается обычный заказ: реферат на 1 час работы. Заплатят 60 ¥. Выполнить можно в библиотеке."
                     },
                     {
                         condition: { variableAtLeast: { name: "stamina", value: 40 } },
                         effects: [
-                            { type: "setVariable", name: "orderType", value: "hard" }
+                            { type: "setVariable", name: "orderType", value: "hard" },
+                            { type: "setFlag", flag: "findJob_done", value: true }
                         ],
                         text: "Срочный заказ: нужно сверстать курсовую к утру. Работы на 2 часа, но платят 200 ¥. Если не хватит сил — придётся доплатить здоровьем. Выполнить можно в библиотеке."
                     },
                     {
                         condition: { item: "mp3_player" },
                         effects: [
-                            { type: "setVariable", name: "orderType", value: "creative" }
+                            { type: "setVariable", name: "orderType", value: "creative" },
+                            { type: "setFlag", flag: "findJob_done", value: true }
                         ],
                         text: "Необычный заказ: студенческий клуб ищет того, кто подберёт музыку для вечеринки. У тебя как раз есть плеер — работы на 1 час, платят 100 ¥. Выполнить можно в библиотеке."
                     }

@@ -89,7 +89,8 @@ Object.assign(window.GAME_DATA.locations, {
                     { type: "changeVariable", name: "hunger", amount: 15 },
                     { type: "changeVariable", name: "thirst", amount: 15 },
                     { type: "setVariableFromVariable", name: "lastShiftDay", from: "day" },
-                    { type: "addRandomMoney", min: 0, max: 120, step: 10, label: "Чаевые" }
+                    { type: "addRandomMoney", min: 0, max: 120, step: 10, label: "Чаевые" },
+                    { type: "setFlag", flag: "findJob_done", value: true }
                 ],
                 text: "Ты отрабатываешь смену за стойкой: принимаешь заказы, вытираешь столы, улыбаешься гостям. В конце получаешь оплату и чаевые.",
                 image: "assets/images/locations/cafe-work.jpg"

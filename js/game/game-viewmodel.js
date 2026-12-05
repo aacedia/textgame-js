@@ -406,6 +406,17 @@ window.Game = window.Game || {};
       lastGrade
     };
 
+    // 0. Найти подработку
+    if (Q.findJob && !state.flags.findJob_done) {
+      quests.push({
+        done: false,
+        active: true,
+        title: Q.findJob.title,
+        text: interpolateQuest(Q.findJob.text, vars),
+        hint: interpolateQuest(Q.findJob.hint, vars)
+      });
+    }
+
     // 1. Стипендия.
     if (Q.stipend && pending >= Number(Q.stipend.threshold || 0)) {
       quests.push({
