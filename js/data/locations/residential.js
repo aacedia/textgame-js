@@ -32,10 +32,17 @@ Object.assign(window.GAME_DATA.locations, {
         actions: [
             {
                 id: "residential_to_apartment",
+                type: "back",
                 label: "Вернуться домой",
                 hint: "Вернуться в квартиру",
                 iconImage: "assets/images/ui/home.png",
                 effects: [{ type: "move", to: "apartment" }]
+            },
+            {
+                id: "residential_to_center",
+                label: "Пойти в центр города",
+                hint: "Кафе, магазины, университет",
+                effects: [{ type: "move", to: "center" }]
             },
             {
                 id: "residential_to_shop",
@@ -50,13 +57,6 @@ Object.assign(window.GAME_DATA.locations, {
                 hint: "Прогуляться по аллее",
                 condition: { locationOpen: "park" },
                 effects: [{ type: "move", to: "park" }]
-            },
-            {
-                id: "residential_to_center",
-                type: "back",
-                label: "Пойти в центр города",
-                hint: "Кафе, магазины, университет",
-                effects: [{ type: "move", to: "center" }]
             },
             {
                 id: "yui_talk",
