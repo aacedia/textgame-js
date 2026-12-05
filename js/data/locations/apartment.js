@@ -25,19 +25,7 @@ Object.assign(window.GAME_DATA.locations, {
                 type: "back",
                 label: "Выйти на улицу",
                 hint: "Отправиться в город",
-                condition: { item: "keys" },
                 effects: [{ type: "move", to: "residential" }]
-            },
-            {
-                id: "inspect_table",
-                label: "Осмотреть стол",
-                hint: "Проверить, всё ли на месте",
-                effects: [
-                    { type: "setFlag", flag: "hasInspectedTable", value: true },
-                    { type: "giveItem", item: "keys" }
-                ],
-                once: true,
-                text: "На столе лежат ключи. Ты убираешь их в карман."
             },
             {
                 id: "watch_tv",

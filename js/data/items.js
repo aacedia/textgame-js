@@ -1,10 +1,4 @@
 Object.assign(window.GAME_DATA.items, {
-    keys: {
-        name: "Ключи от квартиры",
-        icon: "🔑",
-        iconImage: "assets/images/items/keys.png",
-        description: "Ключи от квартиры."
-    },
     notebook: {
         name: "Блокнот",
         icon: "📓",

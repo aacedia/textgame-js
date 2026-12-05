@@ -45,7 +45,6 @@ window.GAME_DATA = {
     inventory: [],
     dialogue: null,
     flags: {
-      hasInspectedTable: false,
       tvAtHome: false
     },
     variables: {

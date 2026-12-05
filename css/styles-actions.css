@@ -165,35 +165,6 @@
   border-color: var(--accent);
 }
 
-/* Кнопка «назад» — на всю ширину, в общей цветовой гамме действий.
-   Иконки у «назад» обычно нет — одна колонка, текст по центру. */
-.action--back {
-  grid-column: 1 / -1;
-  grid-template-columns: 1fr;
-  grid-template-areas:
-    "title"
-    "hint";
-  padding: 6px 12px;
-  text-align: center;
-  font-size: 13px;
-  border-left-color: #5a7a8a;
-  justify-items: center;
-}
-
-.action--back .action-title {
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.action--back:hover:not(:disabled) {
-  background: var(--accent-2);
-  border-color: var(--accent);
-}
-
-.action--back:hover:not(:disabled) .action-title {
-  color: var(--accent-3);
-}
-
 /* ---------- Иконка действия справа, на всю высоту кнопки ---------- */
 
 /*
