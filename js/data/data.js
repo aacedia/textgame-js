@@ -121,6 +121,32 @@ window.GAME_DATA = {
     highNeedThreshold: 80,
     lowMoodMultiplier: 1.5
   },
+  // Настройки эффекта gradeClass (посещение занятия).
+  // Читаются механикой js/mechanics/grading.js.
+  gradeClass: {
+    base: 3,
+    knowledgeStep: 50,
+    minGrade: 1,
+    maxGrade: 5,
+    rewardByGrade: {
+      5: 200,
+      4: 100,
+      3: 50,
+      2: 50,
+      1: 50,
+      default: 0
+    },
+    rewardVariable: "pendingStipend",
+    message: "Оценка: {grade}. Накопленная стипендия: +{reward} ¥."
+  },
+  // Настройки стипендии. Читаются механикой js/mechanics/stipend.js
+  // и квестом «Стипендия» (game-viewmodel-quests.js).
+  stipend: {
+    threshold: 500,
+    currency: "¥",
+    title: "Стипендия",
+    tooEarlyText: "Пока рано. Минимум для получения — {threshold} {currency}. Накоплено: {pending} {currency}."
+  },
   variableLabels: {
     money: { name: "деньги", suffix: " ¥" },
     stamina: { name: "выносливость", suffix: " выносливости" },

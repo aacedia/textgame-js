@@ -4,7 +4,7 @@
 
   Формат каждого квеста:
     id        — уникальный идентификатор (для отладки)
-    type      — "stipend" | "order" | "notebook" | "class" | ...
+    type      — "stipend" | "order" | "notebook" | "class" | "findJob"
                 (тип определяет, как buildQuestsVM его обрабатывает)
     title     — заголовок квеста
     text      — описание (может содержать {varName} для подстановки из state.variables)
@@ -13,24 +13,27 @@
     condition — (опционально) функция (state, GAME_DATA) => boolean
                 или объект-условие для Rules.checkCondition
 
-  Как это читает buildQuestsVM:
-    - для каждого квеста из QUEST_DEFINITIONS проверяется condition;
+  Как это читает buildQuestsVM (js/game/game-viewmodel-quests.js):
+    - для каждого квеста из window.QUESTS проверяется condition;
     - если condition не задан — квест считается активным всегда;
     - для class-квеста есть особая логика «сегодня занятие / выходной»,
       она остаётся в buildQuestsVM (завязана на дату и lastClassDay).
+
+  Порог стипендии (stipend.threshold) живёт в GAME_DATA.stipend (data.js),
+  а не здесь — чтобы не дублировать значение в нескольких местах
+  (buildQuestsVM и mechanics/stipend.js читают его оттуда).
 */
 
 window.QUESTS = {
-    // Квест «Стипендия»: показывается, когда накоплено >= threshold.
+    // Квест «Стипендия»: показывается, когда накоплено >= threshold
+    // (порог берётся из GAME_DATA.stipend.threshold, см. data.js).
     stipend: {
         id: "stipend",
         type: "stipend",
         title: "Стипендия",
         text: "Забери стипендию в офисе администрации: ({pending} ¥)",
         hint: "Центр города, университет · офис администрации",
-        icon: "info",
-        // Порог, при котором квест появляется.
-        threshold: 500
+        icon: "info"
     },
 
     // Квест «Заказ в библиотеке»: показывается, когда orderType задан.

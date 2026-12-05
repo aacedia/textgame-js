@@ -3,6 +3,7 @@
     Rules.applyNeeds(state, minutes, gameData)
     Rules.applyEffect(effect, state, gameData)
     Rules.applyEffects(effects, state, gameData)
+    Rules.registerEffect(type, handler)
 
   Подключается после rules.js.
 
@@ -15,6 +16,14 @@
     hunger/thirst/fatigue/mood и не начисляет урон здоровью. Эффекты,
     которые напрямую меняют эти переменные (changeVariable/setVariable),
     тоже пропускаются — иначе предметы и действия «тратили» бы мёртвые статы.
+
+  Пользовательские эффекты:
+    Игровые механики (js/mechanics/*.js) регистрируют свои эффекты через
+    Rules.registerEffect(type, handler). Handler получает
+    (effect, state, gameData) и возвращает { state, messages } — как
+    встроенные эффекты. Проверка customEffects стоит ДО validateEffectShape,
+    потому что валидатор знает только встроенные типы и иначе отбросил бы
+    пользовательский эффект как «неизвестный».
 */
 (() => {
     "use strict";
@@ -33,21 +42,27 @@
         "hunger", "thirst", "fatigue"
     ]);
 
+    // Реестр пользовательских эффектов: type -> handler(effect, state, gameData) -> { state, messages }.
+    // Позволяет игровым механикам регистрировать свои эффекты без правки rules-effects.js.
+    const customEffects = new Map();
+
+    function registerEffect(type, handler) {
+        if (typeof type !== "string" || !type) return;
+        if (typeof handler !== "function") return;
+        customEffects.set(type, handler);
+    }
+
     /* ---------- потребности ---------- */
 
     function applyNeeds(state, minutes, gameData) {
         const next = deepClone(state);
         const messages = [];
 
-        // Потребности отключены: не растут, урон не начисляется.
-        // Время при этом продолжает идти — это обрабатывает advanceTime.
         if (next.needsEnabled === false) {
             return { state: next, messages };
         }
 
         const needsMax = Number(gameData.needsMax ?? 100);
-        // Максимум здоровья может расти (например, от тренировок в парке),
-        // поэтому берём его из состояния, а gameData.healthMax — только фолбэк.
         const healthMax = Number(next.variables.healthMax ?? gameData.healthMax ?? 100);
         const rates = gameData.needsRates || {};
         const damagePerHour = Number(gameData.damagePerHour ?? 10);
@@ -144,6 +159,18 @@
             warn(`эффект не является объектом`, effect);
             return { state: next, messages };
         }
+
+        // Пользовательский эффект — ДО validateEffectShape, чтобы
+        // не ругаться на неизвестный тип (валидатор знает только встроенные).
+        if (customEffects.has(effect.type)) {
+            try {
+                return customEffects.get(effect.type)(effect, next, gameData);
+            } catch (e) {
+                warn(`ошибка в пользовательском эффекте "${effect.type}"`, e);
+                return { state: next, messages };
+            }
+        }
+
         if (!validateEffectShape(effect)) {
             return { state: next, messages };
         }
@@ -187,13 +214,11 @@
             }
 
             case "changeVariable": {
-                // Потребности отключены — не трогаем связанные переменные.
                 if (next.needsEnabled === false && NEED_VARS.has(effect.name)) break;
 
                 const before = Number(next.variables[effect.name] || 0);
                 let after = before + effect.amount;
 
-                // Зажимы по максимуму.
                 if (effect.name === "mood") {
                     const max = Number(gameData.moodMax ?? 100);
                     after = Math.max(0, Math.min(max, after));
@@ -214,13 +239,10 @@
                     const cur = Number(next.variables.stamina) || 0;
                     if (cur > after) next.variables.stamina = after;
                 }
-                // health зажимается по текущему максимуму здоровья (он может расти).
                 if (effect.name === "health") {
                     const max = Number(next.variables.healthMax ?? gameData.healthMax ?? 100);
                     after = Math.max(0, Math.min(max, after));
                 }
-                // healthMax зажимается по глобальному потолку из gameData
-                // и подрезает текущее здоровье, если оно стало выше нового максимума.
                 if (effect.name === "healthMax") {
                     const cap = Number(gameData.healthMax ?? 100);
                     after = Math.max(0, Math.min(cap, after));
@@ -230,7 +252,6 @@
 
                 next.variables[effect.name] = after;
 
-                // Сообщения о деньгах — в «Историю» и в «Информацию».
                 if (effect.name === "money") {
                     const diff = after - before;
                     if (diff > 0) {
@@ -248,7 +269,6 @@
             }
 
             case "setVariable": {
-                // Потребности отключены — не трогаем связанные переменные.
                 if (next.needsEnabled === false && NEED_VARS.has(effect.name)) break;
 
                 next.variables[effect.name] = effect.value;
@@ -260,7 +280,6 @@
             }
 
             case "setVariableFromVariable": {
-                // Потребности отключены — не трогаем связанные переменные.
                 if (next.needsEnabled === false && NEED_VARS.has(effect.name)) break;
 
                 next.variables[effect.name] = next.variables[effect.from];
@@ -308,16 +327,8 @@
                 break;
             }
 
-            case "gradeClass": {
-                const knowledge = Math.max(0, Number(next.variables.knowledge) || 0);
-                const grade = Math.min(5, 3 + Math.floor(knowledge / 50));
-                next.variables.knowledge = 0;
-                next.variables.lastGrade = grade;
-                const stipend = grade === 5 ? 200 : grade === 4 ? 100 : 50;
-                next.variables.pendingStipend = (Number(next.variables.pendingStipend) || 0) + stipend;
-                messages.push({ kind: "infoExtra", text: `Оценка: ${grade}. Накопленная стипендия: +${stipend} ¥.` });
-                break;
-            }
+            // gradeClass вынесен в js/mechanics/grading.js и регистрируется
+            // через Rules.registerEffect. В движке его больше нет.
         }
 
         return { state: next, messages };
@@ -337,6 +348,7 @@
     Object.assign(window.Rules, {
         applyNeeds,
         applyEffect,
-        applyEffects
+        applyEffects,
+        registerEffect
     });
 })();

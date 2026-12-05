@@ -1,15 +1,17 @@
 /*
-  Команды UI: диспетчер onCommand, применение настроек, стипендия,
-  рестарт, справка.
+  Команды UI: диспетчер onCommand, реестр пользовательских команд,
+  применение настроек, рестарт, справка.
 
   Всё, что связано с сохранениями / валидацией / главным меню,
   вынесено в game-save.js. Чит-код — в game-cheats.js.
   Диалоги NPC — в game-dialogue.js.
+  Специфичные для игры механики (стипендия и т.п.) — в js/mechanics/*.js,
+  они регистрируют свои команды через Game.registerCommand.
 
   Публичный API:
     Game.onCommand(command)
+    Game.registerCommand(name, handler)
     Game.applySettings(settings)
-    Game.claimStipend()
     Game.restart()
     Game.showHelp()
 
@@ -28,7 +30,8 @@
     "cheat:apply:<command>"      — чит-код (Game.applyCheat)
     "dialogue:choose:<index>"    — выбрать вариант в диалоге (Game.chooseDialogue)
     "dialogue:close"             — закрыть диалог (Game.closeDialogue)
-    "stipend:claim"              — забрать накопленную стипендию
+    <любая из customCommands>    — команда, зарегистрированная механикой
+                                   (например, "stipend:claim" из mechanics/stipend.js)
 
   Примечание: переключение темы обрабатывается в ui-theme.js,
   меню «Настройки» — в ui-settings.js; оно вызывает Game.applySettings,
@@ -49,6 +52,17 @@ window.Game = window.Game || {};
   if (!UI) { console.error("game-commands.js: window.UI не найден."); return; }
 
   const VALID_FILTERS = ["all", "consumable", "electronics", "other"];
+
+  // Реестр пользовательских команд: command -> handler(state) -> void.
+  // Позволяет игровым механикам (js/mechanics/*.js) регистрировать команды
+  // без правки движка.
+  const customCommands = new Map();
+
+  function registerCommand(name, handler) {
+    if (typeof name !== "string" || !name) return;
+    if (typeof handler !== "function") return;
+    customCommands.set(name, handler);
+  }
 
   /* ---------- диспетчер команд ---------- */
 
@@ -97,8 +111,12 @@ window.Game = window.Game || {};
       return;
     }
 
-    if (command === "stipend:claim") {
-      claimStipend();
+    // Пользовательские команды (js/mechanics/*.js) — до switch,
+    // чтобы механики могли расширять набор команд без правки движка.
+    if (customCommands.has(command)) {
+      const handler = customCommands.get(command);
+      try { handler(Game.getState()); }
+      catch (e) { console.warn(`Команда "${command}" упала:`, e); }
       return;
     }
 
@@ -176,35 +194,6 @@ window.Game = window.Game || {};
     }
   }
 
-  /* ---------- стипендия ---------- */
-
-  function claimStipend() {
-    const state = Game.getState();
-    const pending = Number(state.variables.pendingStipend) || 0;
-    const STIPEND_THRESHOLD = 500;
-
-    if (pending < STIPEND_THRESHOLD) {
-      UI.showDialog(
-        "Стипендия",
-        `Пока рано. Минимум для получения — ${STIPEND_THRESHOLD} ¥. Накоплено: ${pending} ¥.`,
-        [{ label: "Понятно", primary: true }]
-      );
-      return;
-    }
-
-    Game.patchState({
-      variables: {
-        ...state.variables,
-        money: (Number(state.variables.money) || 0) + pending,
-        pendingStipend: 0
-      }
-    });
-    Game.pushLog([`Стипендия: +${pending} ¥`]);
-    Game.setInfo([{ kind: "text", text: `Вы получили накопленную стипендию: ${pending} ¥.` }]);
-    Game.render();
-    UI.showDialog("Стипендия", `Вы получили ${pending} ¥.`, [{ label: "Спасибо", primary: true }]);
-  }
-
   /* ---------- рестарт ---------- */
 
   function restart() {
@@ -243,8 +232,8 @@ window.Game = window.Game || {};
 
   Object.assign(window.Game, {
     onCommand,
+    registerCommand,
     applySettings,
-    claimStipend,
     restart,
     showHelp
   });

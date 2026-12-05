@@ -4,7 +4,8 @@
     Game.buildQuestsVM()
 
   Зависит от:
-    window.GAME_DATA — нужен для даты (Rules.formatDate) и Rules.hasItem;
+    window.GAME_DATA — нужен для даты (Rules.formatDate), Rules.hasItem,
+                       порога стипендии (GAME_DATA.stipend.threshold);
     window.Rules     — formatDate, hasItem;
     window.QUESTS    — декларативные описания квестов (js/data/quests.js);
     Game.getState    — текущее состояние.
@@ -39,6 +40,10 @@ window.Game = window.Game || {};
         const previewGrade = Math.min(5, 3 + Math.floor(knowledge / 50));
         const lastGrade = Number(state.variables.lastGrade) || 0;
 
+        // Порог стипендии — из GAME_DATA.stipend (единственный источник истины,
+        // чтобы не дублировать его в quests.js и mechanics/stipend.js).
+        const stipendThreshold = Number((GAME_DATA.stipend && GAME_DATA.stipend.threshold) || 0);
+
         const vars = {
             pending,
             previewGrade,
@@ -57,7 +62,7 @@ window.Game = window.Game || {};
         }
 
         // 1. Стипендия.
-        if (Q.stipend && pending >= Number(Q.stipend.threshold || 0)) {
+        if (Q.stipend && pending >= stipendThreshold) {
             quests.push({
                 done: false,
                 active: true,
