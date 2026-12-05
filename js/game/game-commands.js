@@ -143,6 +143,8 @@ window.Game = window.Game || {};
     const patch = {};
 
     const needsEnabled = s.needsEnabled === true;
+    const needsJustEnabled = (current.needsEnabled !== true) && needsEnabled;
+
     if (current.needsEnabled !== needsEnabled) {
       patch.needsEnabled = needsEnabled;
       if (!needsEnabled) {
@@ -178,6 +180,16 @@ window.Game = window.Game || {};
 
     Game.patchState(patch);
     Game.render();
+
+    // Режим выживания только что включили (было выключено → стало включено) —
+    // показываем пояснение отдельным окном.
+    if (needsJustEnabled && GAME_DATA.survivalIntro) {
+      UI.showDialog(
+        GAME_DATA.survivalIntro.title,
+        GAME_DATA.survivalIntro.body,
+        [{ label: "Понятно", primary: true }]
+      );
+    }
   }
 
   /* ---------- диалоги ---------- */
@@ -613,10 +625,25 @@ window.Game = window.Game || {};
           body: ["Добро пожаловать!"]
         };
 
-        // Сначала настройки, после «Готово» — приветствие.
+        // Сначала настройки, после «Готово» — приветствие,
+        // после приветствия — пояснение режима выживания (если включён).
+        const showSurvivalIntro = () => {
+          if (Game.getState().needsEnabled === true && GAME_DATA.survivalIntro) {
+            UI.showDialog(
+              GAME_DATA.survivalIntro.title,
+              GAME_DATA.survivalIntro.body,
+              [{ label: "Понятно", primary: true }]
+            );
+          }
+        };
+
         const showIntro = () => {
           UI.showDialog(intro.title, intro.body, [
-            { label: "Начать", primary: true }
+            {
+              label: "Начать",
+              primary: true,
+              action: showSurvivalIntro
+            }
           ]);
         };
 
