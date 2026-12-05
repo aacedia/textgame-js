@@ -1,11 +1,10 @@
 /*
   Главное меню. Полноэкранный фон + центральная колонка пунктов.
-  Стилистика: Skyrim (воздух, тонкая линия-разделитель, сдержанный hover)
-  + Anomaly/Gamma (тёмный кадр, лёгкий виньеточный градиент, монохром).
-  Меню — отдельный слой над игрой, показывается до старта.
+  Стилистика: книжная — засечный шрифт, широкий трекинг у названия,
+  сдержанный hover. Меню — отдельный слой над игрой, показывается до старта.
 
-  Пункты меню — не «кнопки» с фоном: hover меняет только цвет и трекинг,
-  фон и форма (border-radius) не зависят от темы.
+  Пункты меню — не «кнопки» с фоном: hover меняет цвет и лёгкий фон,
+  форма (border-radius) не зависит от темы.
 */
 
 .mainmenu {
@@ -22,6 +21,11 @@
     display: none;
 }
 
+/* Пока меню открыто, body не скроллится — убирает скроллбар на мобильном. */
+body:has(.mainmenu:not([hidden])) {
+    overflow: hidden;
+}
+
 /* Фон: картинка на весь экран + затемняющий градиент сверху/снизу */
 .mainmenu__bg {
     position: absolute;
@@ -29,9 +33,7 @@
     background-image: url("../assets/images/menu/background.jpg");
     background-size: cover;
     background-position: center;
-    filter: saturate(0.85) brightness(0.8);
-    transform: scale(1.03);
-    animation: mainmenu-zoom 30s ease-out infinite alternate;
+    filter: saturate(0.8) brightness(0.75);
 }
 
 .mainmenu__bg::after {
@@ -50,31 +52,25 @@
             rgba(0, 0, 0, 0.75) 100%);
 }
 
-@keyframes mainmenu-zoom {
-    from {
-        transform: scale(1.03);
-    }
-
-    to {
-        transform: scale(1.08);
-    }
-}
-
 /* Контент меню */
 .mainmenu__content {
     position: relative;
     z-index: 1;
     display: grid;
     justify-items: center;
-    gap: 26px;
+    gap: 56px;
     text-align: center;
     padding: 24px;
-    min-width: min(420px, 90vw);
+    min-width: min(440px, 90vw);
 }
 
-/* Логотип сверху по центру */
+/*
+  Логотип. Если передан png — показывается он.
+  Если нет — fallback: название игры засечным шрифтом
+  с широким трекингом.
+*/
 .mainmenu__logo {
-    max-width: min(520px, 80vw);
+    max-width: min(560px, 82vw);
     max-height: 22vh;
     width: auto;
     height: auto;
@@ -82,29 +78,45 @@
     filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.6));
 }
 
-/* Заглушка, если png не загрузился (или logo не задан) */
+/*
+  Название игры (fallback, если logo не задан).
+  Книжный засечный шрифт, большой трекинг, без uppercase.
+  Межбуквенный интервал — 0.28em, чтобы буквы «дышали».
+*/
 .mainmenu__logo--fallback {
-    font-family: Candara, "Segoe UI", system-ui, sans-serif;
-    font-size: 42px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: #d9d2c4;
-    text-transform: uppercase;
+    font-family: "PT Serif", "Lora", "Georgia", "Times New Roman", serif;
+    font-size: 56px;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    /* letter-spacing добавляет хвост справа — компенсируем отступом. */
+    padding-left: 0.28em;
+    color: #e6dcc8;
+    text-transform: none;
+    text-align: center;
     text-shadow: 0 4px 18px rgba(0, 0, 0, 0.8);
+    line-height: 1.2;
+    max-width: 100%;
+    word-break: break-word;
 }
 
-/* Список пунктов */
+/* Список пунктов: полупрозрачная подложка под кнопками. */
 .mainmenu__nav {
     display: grid;
-    gap: 4px;
+    gap: 2px;
     width: 100%;
     justify-items: stretch;
+
+    /* Прозрачная подложка без рамки, чтобы пункты читались на любом фоне. */
+    background: rgba(11, 12, 14, 0.28);
+    border-radius: 8px;
+    padding: 6px 10px;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
 }
 
 /*
   Пункт меню — строка текста, а не «кнопка» с фоном.
-  Сброс — точечный (а не all: unset), чтобы сохранить border-radius
-  и не ломать «плашку» подсветки при ховере.
+  Книжный засечный шрифт, средний трекинг, без uppercase.
 */
 .mainmenu__item {
     display: block;
@@ -112,10 +124,10 @@
     box-sizing: border-box;
     margin: 0;
     cursor: pointer;
-    font-family: Candara, "Candara Web", "Segoe UI", system-ui, sans-serif;
-    font-size: 22px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-family: "PT Serif", "Lora", "Georgia", "Times New Roman", serif;
+    font-size: 20px;
+    letter-spacing: 0.06em;
+    text-transform: none;
     color: #cfc8ba;
     padding: 10px 8px;
     text-align: center;
@@ -127,7 +139,7 @@
     /* Прозрачный фон и тонкая рамка «как у кнопки», чтобы hover-плашка имела форму. */
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 7px;
+    border-radius: 6px;
     box-shadow: none;
     transform: none;
     outline: none;
@@ -138,11 +150,11 @@
 .mainmenu__item:hover:not(:disabled),
 .mainmenu__item:focus-visible {
     color: #f3ead6;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.10em;
 
     /* Своя подсветка, не зависящая от темы. */
     background: rgba(201, 183, 143, 0.10);
-    border-color: rgba(201, 183, 143, 0.25);
+    border-color: rgba(201, 183, 143, 0.28);
     box-shadow: none;
     transform: none;
     outline: none;
@@ -153,7 +165,10 @@
     cursor: not-allowed;
 }
 
-/* Тонкая линия под hover — «скайримовский» акцент */
+/*
+  Тонкая линия под hover — сдержанная: не «скайримовская» вспышка,
+  а тихое подчёркивание в тон тексту.
+*/
 .mainmenu__item::after {
     content: "";
     position: absolute;
@@ -162,19 +177,19 @@
     height: 1px;
     width: 0;
     background: linear-gradient(to right,
-            transparent, #c9b78f, transparent);
+            transparent, rgba(230, 220, 200, 0.55), transparent);
     transform: translateX(-50%);
-    transition: width .25s ease;
+    transition: width .3s ease;
 }
 
 .mainmenu__item:hover:not(:disabled)::after,
 .mainmenu__item:focus-visible::after {
-    width: 60%;
+    width: 40%;
 }
 
 /* Недоступный пункт (нет сохранения) — серая линия-подсказка */
 .mainmenu__item[data-disabled="1"]::after {
-    width: 30%;
+    width: 20%;
     background: linear-gradient(to right, transparent, #4a4237, transparent);
 }
 
@@ -185,11 +200,11 @@
     left: 0;
     right: 0;
     text-align: center;
-    color: rgba(207, 200, 186, 0.55);
-    font-family: Candara, "Segoe UI", system-ui, sans-serif;
+    color: rgba(207, 200, 186, 0.5);
+    font-family: "PT Serif", "Lora", "Georgia", "Times New Roman", serif;
     font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    text-transform: none;
     pointer-events: none;
 }
 
@@ -199,15 +214,30 @@
     color: #d99a7a;
     font-size: 13px;
     letter-spacing: 0.04em;
+    font-family: "PT Serif", "Lora", "Georgia", "Times New Roman", serif;
 }
 
 @media (max-width: 640px) {
+    .mainmenu__content {
+        gap: 40px;
+    }
+
+    .mainmenu__nav {
+        padding: 4px 8px;
+    }
+
     .mainmenu__item {
-        font-size: 18px;
-        letter-spacing: 0.08em;
+        font-size: 17px;
+        letter-spacing: 0.05em;
     }
 
     .mainmenu__logo {
         max-height: 18vh;
+    }
+
+    .mainmenu__logo--fallback {
+        font-size: 40px;
+        letter-spacing: 0.22em;
+        padding-left: 0.22em;
     }
 }
