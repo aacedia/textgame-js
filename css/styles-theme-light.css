@@ -117,10 +117,6 @@
     border-left-color: #e8956b;
 }
 
-:root[data-theme="light"] .action--back {
-    border-left-color: #7fb6d9;
-}
-
 :root[data-theme="light"] .action--recent {
     background: var(--accent-2);
 }
