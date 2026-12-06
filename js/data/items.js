@@ -240,6 +240,7 @@ Object.assign(window.GAME_DATA.items, {
         icon: "📖",
         iconImage: "assets/images/items/ebook.png",
         description: "«Мать ученья». −10 усталости, +5 настроения.",
+        electronics: true,
         book: true,
         bookCounter: "rinBookUsesToday",
         consumable: false,
