@@ -5,11 +5,15 @@
 
   Зависит от:
     window.GAME_DATA — items (описания, флаги consumable / electronics / book);
-    Game.getState    — inventory, inventoryFilter, variables (счётчики книг).
+    Game.getState    — inventory, inventoryFilter, variables (счётчики книг, money).
 
   Приватные:
     resolveDescription(description, state) — если description — функция,
                                             вызывает её с state.
+
+  Виртуальный предмет «Деньги»:
+    Не лежит в state.inventory. Всегда первым в списке, во всех фильтрах.
+    Количество = state.variables.money. Не расходуется, не используется.
 
   Подключается после game-state.js,
   до game-viewmodel.js (там buildSideContentVM вызывает Game.buildInventoryVM).
@@ -35,6 +39,21 @@ window.Game = window.Game || {};
             if (filter === "other" && (item.consumable || item.electronics)) return;
             counts[id] = (counts[id] || 0) + 1;
         });
+
+        // Виртуальный предмет «Деньги» — всегда первым, во всех фильтрах.
+        // Не лежит в state.inventory, не расходуется, не используется.
+        const virtualMoney = {
+            id: "__money__",
+            name: "Деньги",
+            icon: "💰",
+            iconImage: "assets/images/items/money.png",
+            count: Math.max(0, Number(state.variables.money) || 0),
+            consumable: false,
+            usable: false,
+            useBlocked: false,
+            blockReason: "",
+            electronics: false
+        };
 
         // Отдельные счётчики для книг Рицу и книг Рин.
         const bookUses = Number(state.variables.bookUsesToday) || 0;
@@ -73,6 +92,11 @@ window.Game = window.Game || {};
                 };
             })
             .filter(Boolean);
+
+        // «Деньги» — всегда первым элементом списка.
+        if (filter === "all" || filter === "other") {
+            items.unshift(virtualMoney);
+        }
 
         return {
             type: "inventory",
