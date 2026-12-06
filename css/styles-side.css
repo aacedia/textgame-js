@@ -319,6 +319,33 @@
   margin: 0;
   display: grid;
   gap: 8px;
+
+  /* Скроллбар для длинного списка заданий — как у .inventory. */
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 4px;
+
+  /* Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* WebKit (Chrome, Safari, Edge) */
+.quests::-webkit-scrollbar {
+  width: 6px;
+}
+
+.quests::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.quests::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 99px;
+}
+
+.quests::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
 }
 
 .quest {
@@ -421,7 +448,7 @@
 }
 
 :root:not([data-theme="light"]) .quest__text {
-  color: #a89a82;
+  color: #b8a888;
 }
 
 :root:not([data-theme="light"]) .quest__hint {

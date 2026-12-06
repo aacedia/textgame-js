@@ -130,8 +130,20 @@ body {
   max-height: none;
 }
 
-/* Внутри .tabcontent другие вкладки могут не растягиваться */
-.side-top .panel:last-child .tabcontent>*:not(.inventory) {
+/* Список заданий ведёт себя так же, как инвентарь:
+   растягивается на доступное место, при переполнении — скроллбар
+   (overflow-y: auto + max-height: 320px из styles-side.css
+   работают как нижняя граница в мобильном режиме). */
+.side-top .panel:last-child .tabcontent>.quests {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+}
+
+/* Внутри .tabcontent другие вкладки могут не растягиваться.
+   inventory и quests исключены — у них своё поведение (flex: 1 1 auto). */
+.side-top .panel:last-child .tabcontent>*:not(.inventory):not(.quests) {
   flex: 0 0 auto;
 }
 
