@@ -148,16 +148,19 @@ dialog::backdrop {
 
 .dialogue-header {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 14px;
-  padding: 16px 18px;
+  text-align: center;
+  gap: 10px;
+  padding: 20px 22px;
   border-bottom: 1px solid var(--border);
   background: rgba(20, 18, 15, 0.6);
 }
 
+/* Аватар — ещё крупнее (было 112px) */
 .dialogue-avatar {
-  width: 88px;
-  height: 88px;
+  width: 128px;
+  height: 128px;
   border-radius: 50%;
   overflow: hidden;
   border: 3px solid var(--accent-2);
@@ -165,7 +168,7 @@ dialog::backdrop {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  font-size: 34px;
+  font-size: 44px;
   color: var(--accent-3);
   font-weight: 700;
 }
@@ -178,24 +181,48 @@ dialog::backdrop {
 }
 
 .dialogue-info {
-  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   min-width: 0;
+  width: 100%;
 }
 
+/* Имя — ещё крупнее (было 22px) */
 .dialogue-name {
-  font-size: 18px;
+  font-size: 24px;
   font-weight: 700;
   color: var(--text);
-  margin-bottom: 8px;
+  margin: 0;
+  line-height: 1.2;
 }
 
-.dialogue-relation {
-  font-size: 12px;
+/* Статус NPC — под именем, приглушённый */
+.dialogue-status {
+  font-size: 14px;
   color: var(--muted);
+  font-style: italic;
+  line-height: 1.3;
+}
+
+.dialogue-status[hidden] {
+  display: none;
+}
+
+/* Отношение — крупнее текст и шире шкала */
+.dialogue-relation {
+  font-size: 14px;
+  color: var(--muted);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 
 .dialogue-relation__label {
-  margin-bottom: 5px;
+  margin: 0;
 }
 
 .dialogue-relation__label span {
@@ -203,8 +230,10 @@ dialog::backdrop {
   font-weight: 600;
 }
 
+/* Шкала — шире (было 120px) */
 .dialogue-relation__track {
-  height: 8px;
+  height: 10px;
+  width: 180px;
   background: #0e0d0b;
   border: 1px solid var(--border);
   border-radius: 99px;

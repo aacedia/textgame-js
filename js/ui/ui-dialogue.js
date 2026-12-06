@@ -6,12 +6,16 @@
   dialogue: {
     text,
     choices: [{ text, index, icon?, iconImage? }],
-    npc: { name, avatar, avatarAlt },
+    npc: { name, status?, avatar, avatarAlt },
     relationship: { value, max, pct }
   } | null
 
   Если dialogue === null — диалог закрывается.
   Кнопки выбора шлют onCommand("dialogue:choose:<index>").
+
+  Шапка диалога: аватар, имя, статус (если задан), отношение.
+  Всё по центру. Статус — опциональный, скрывается через hidden,
+  если dialogue.npc.status пуст.
 
   Подключается после ui-core.js.
 */
@@ -28,6 +32,7 @@
         const body = $("dialogue-body");
         const actions = $("dialogue-actions");
         const nameEl = $("dialogue-name");
+        const statusEl = $("dialogue-status");
         const avatarWrap = $("dialogue-avatar");
         const avatarImg = $("dialogue-avatar-img");
         const relationValue = $("dialogue-relation-value");
@@ -39,9 +44,21 @@
             return;
         }
 
-        // Шапка с аватаром и отношением.
+        // Шапка с аватаром, именем, статусом и отношением.
         if (dialogue.npc) {
             if (nameEl) nameEl.textContent = dialogue.npc.name || "";
+
+            // Статус NPC: показываем, если задан, иначе скрываем.
+            if (statusEl) {
+                const status = dialogue.npc.status || "";
+                if (status) {
+                    statusEl.textContent = status;
+                    statusEl.hidden = false;
+                } else {
+                    statusEl.textContent = "";
+                    statusEl.hidden = true;
+                }
+            }
 
             if (avatarWrap && avatarImg) {
                 const src = dialogue.npc.avatar || "";
