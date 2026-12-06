@@ -16,7 +16,6 @@
       <span class="hint">…</span>
       <span class="action-head"><img|span class="action-icon-…"></span>
     </button>
-  Кнопка «назад» — только .action-title, без .hint и .action-head.
 
   Подключается после ui-core.js.
 */
@@ -71,19 +70,6 @@
         root.replaceChildren();
         actions.forEach(action => {
             const button = document.createElement("button");
-
-            // Кнопка «назад»: без описания и иконки.
-            if (action.type === "back") {
-                button.className = "action action--back";
-                button.disabled = !action.available;
-                button.innerHTML = `<span class="action-title">${escapeHtml(action.label)}</span>`;
-                button.title = action.label;
-                if (action.available) {
-                    button.addEventListener("click", () => getHandlers().onAction(action.id));
-                }
-                root.appendChild(button);
-                return;
-            }
 
             button.disabled = !action.available;
             button.classList.add("action");

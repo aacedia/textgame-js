@@ -259,8 +259,7 @@ window.Game = window.Game || {};
   function buildActionsVM(loc) {
     const state = Game.getState();
     const last = state.lastAction;
-    const backActions = [];
-    const normalActions = [];
+    const result = [];
 
     loc.actions.forEach(action => {
       // link-действия показываются в панели, если включена настройка
@@ -288,7 +287,7 @@ window.Game = window.Game || {};
         });
       }
 
-      const vm = {
+      result.push({
         id: action.id,
         label: action.label,
         hint: action.hint || "",
@@ -303,16 +302,10 @@ window.Game = window.Game || {};
         choices: action.choices || null,
         itemIcon,
         itemIconImage
-      };
-
-      if (action.type === "back") {
-        backActions.push(vm);
-      } else {
-        normalActions.push(vm);
-      }
+      });
     });
 
-    return [...backActions, ...normalActions];
+    return result;
   }
 
   /* ---------- боковая панель ---------- */
