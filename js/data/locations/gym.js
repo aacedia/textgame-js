@@ -37,9 +37,9 @@ Object.assign(window.GAME_DATA.locations, {
         actions: [
             {
                 id: "gym_return_university",
-                type: "back",
                 label: "Вернуться в университет",
                 hint: "Назад в главное здание",
+                iconImage: "assets/images/actions/move/door.png",
                 effects: [{ type: "move", to: "university" }]
             },
             {
