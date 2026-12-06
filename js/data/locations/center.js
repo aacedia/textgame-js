@@ -10,15 +10,16 @@ Object.assign(window.GAME_DATA.locations, {
         actions: [
             {
                 id: "center_to_residential",
-                type: "back",
                 label: "Пойти в спальный район",
                 hint: "Дома, магазин, парк",
+                iconImage: "assets/images/actions/move/residential.png",
                 effects: [{ type: "move", to: "residential" }]
             },
             {
                 id: "center_to_university",
                 label: "Пойти в университет",
                 hint: "Занятия и знакомые лица",
+                iconImage: "assets/images/actions/move/university.png",
                 condition: { locationOpen: "university" },
                 effects: [{ type: "move", to: "university" }]
             },
@@ -26,6 +27,7 @@ Object.assign(window.GAME_DATA.locations, {
                 id: "center_to_cafe",
                 label: "Зайти в кафе",
                 hint: "Перекусить и подработать",
+                iconImage: "assets/images/actions/move/cafe.png",
                 condition: { locationOpen: "cafe" },
                 effects: [{ type: "move", to: "cafe" }]
             },
@@ -33,6 +35,7 @@ Object.assign(window.GAME_DATA.locations, {
                 id: "center_to_shop",
                 label: "Зайти в магазин",
                 hint: "Продукты",
+                iconImage: "assets/images/actions/move/shop.png",
                 condition: { locationOpen: "shop-center" },
                 effects: [{ type: "move", to: "shop-center" }]
             },
@@ -40,6 +43,7 @@ Object.assign(window.GAME_DATA.locations, {
                 id: "center_to_electronics",
                 label: "Зайти в магазин электроники",
                 hint: "Техника и гаджеты",
+                iconImage: "assets/images/actions/move/electronics.png",
                 condition: { locationOpen: "electronics" },
                 effects: [{ type: "move", to: "electronics" }]
             },
@@ -47,18 +51,13 @@ Object.assign(window.GAME_DATA.locations, {
                 id: "center_to_glitch",
                 label: "Пойти на Глитч-стрит",
                 hint: "Неоновая улица с клубом и раменной",
+                iconImage: "assets/images/actions/move/glitch.png",
                 effects: [{ type: "move", to: "glitch-street" }]
-            },
-            // {
-            //     id: "center_to_capital",
-            //     label: "Пойти на Капитал-стрит",
-            //     hint: "Башни корпораций",
-            //     effects: [{ type: "move", to: "capital-street" }]
-            // }
+            }
         ]
     }
 });
 
 Object.assign(window.GAME_DATA.links, {
-    center: ["university", "cafe", "electronics", "shop-center", "glitch-street", "capital-street"]
+    center: ["university", "cafe", "electronics", "shop-center", "glitch-street"]
 });

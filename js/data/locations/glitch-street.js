@@ -5,12 +5,12 @@ Object.assign(window.GAME_DATA.locations, {
         imageAlt: "Улица в неоновых огнях, вывески и провода",
         description: [
             "Узкая улица, залитая неоновым светом. Из открытых дверей доносится музыка и запах лапши.",
-            "Здесь находятся компьютерный клуб и раменная, а так же рок-бар, где в пятницу, субботу и воскресенье проходят концерты."
+            "Здесь находятся компьютерный клуб и раменная, а также рок-бар — все заведения открыты круглосуточно."
         ],
         extraDescription: [
             {
                 condition: { flag: "vendingHack" },
-                text: "Возле компьютерного клуба стоит автомат с напитками. Благодаря скрипту Хитори можно попробовать что-то из него выщатить."
+                text: "Возле компьютерного клуба стоит автомат с напитками. Благодаря скрипту Хитори можно попробовать что-то из него вытащить."
             },
             {
                 condition: { not: { flag: "vendingHack" } },
@@ -20,30 +20,30 @@ Object.assign(window.GAME_DATA.locations, {
         actions: [
             {
                 id: "glitch_to_center",
-                type: "back",
                 label: "Вернуться в центр",
                 hint: "К университетскому району",
+                iconImage: "assets/images/actions/move/center.png",
                 effects: [{ type: "move", to: "center" }]
             },
             {
                 id: "glitch_to_computer_club",
                 label: "Зайти в компьютерный клуб",
-                hint: "Игры и турниры",
-                condition: { locationOpen: "computer-club" },
+                hint: "Игры и турниры · открыто круглосуточно",
+                iconImage: "assets/images/actions/computer.png",
                 effects: [{ type: "move", to: "computer-club" }]
             },
             {
                 id: "glitch_to_ramen",
                 label: "Зайти в раменную",
-                hint: "Горячая лапша",
-                condition: { locationOpen: "ramen" },
+                hint: "Горячая лапша · открыто круглосуточно",
+                iconImage: "assets/images/actions/move/ramen.png",
                 effects: [{ type: "move", to: "ramen" }]
             },
             {
                 id: "glitch_to_rock_bar",
                 label: "Зайти в рок-бар",
-                hint: "Живая музыка по выходным",
-                condition: { locationOpen: "rock-bar" },
+                hint: "Живая музыка · открыто круглосуточно",
+                iconImage: "assets/images/actions/rock.png",
                 effects: [{ type: "move", to: "rock-bar" }]
             },
             {

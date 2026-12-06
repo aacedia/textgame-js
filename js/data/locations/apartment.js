@@ -22,9 +22,9 @@ Object.assign(window.GAME_DATA.locations, {
         actions: [
             {
                 id: "leave_home",
-                type: "back",
                 label: "Выйти на улицу",
                 hint: "Отправиться в город",
+                iconImage: "assets/images/actions/move/door.png",
                 effects: [{ type: "move", to: "residential" }]
             },
             {

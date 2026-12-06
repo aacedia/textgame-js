@@ -61,9 +61,9 @@ Object.assign(window.GAME_DATA.locations, {
         actions: [
             {
                 id: "library_return_university",
-                type: "back",
                 label: "Вернуться в университет",
                 hint: "Назад в главное здание",
+                iconImage: "assets/images/actions/move/door.png",
                 effects: [{ type: "move", to: "university" }]
             },
             {
@@ -202,6 +202,7 @@ Object.assign(window.GAME_DATA.locations, {
                 type: "link",
                 label: "Поговорить с Хинако",
                 hint: "Начать разговор",
+                iconImage: "assets/images/actions/talk.png",
                 condition: {
                     all: [
                         { timeBetween: { from: 8 * 60, to: 20 * 60 } },
@@ -218,6 +219,7 @@ Object.assign(window.GAME_DATA.locations, {
                 type: "link",
                 label: "Поговорить с Рицу",
                 hint: "Начать разговор",
+                iconImage: "assets/images/actions/talk.png",
                 condition: {
                     all: [
                         { timeBetween: { from: 10 * 60, to: 20 * 60 } },
@@ -233,6 +235,7 @@ Object.assign(window.GAME_DATA.locations, {
                 id: "read_books",
                 label: "Почитать книги",
                 hint: "30 минут · +12 настроения · −2 выносливости · +3 усталости",
+                iconImage: "assets/images/actions/move/library.png",
                 minutes: 30,
                 text: "Ты берёшь с полки книгу и неспешно читаешь.",
                 image: "assets/images/locations/library-books.jpg",

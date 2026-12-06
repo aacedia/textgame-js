@@ -1,15 +1,21 @@
 Object.assign(window.GAME_DATA.locations, {
     ramen: {
         name: "Раменная",
-        hours: { from: 18 * 60, to: 6 * 60 },
         defaultExit: "glitch-street",
         image: "assets/images/locations/ramen.jpg",
         imageAlt: "Небольшая раменная с барной стойкой",
         description: [
             "Маленькая раменная с барной стойкой и запахом бульона. За стойкой — пожилой повар, который ловко орудует половником. На стенах — фотографии довольных посетителей.",
-            "Здесь можно поесть горячей лапши или просто выпить чаю."
+            "Здесь можно поесть горячей лапши или просто выпить чаю — раменная открыта круглосуточно."
         ],
         actions: [
+            {
+                id: "ramen_return",
+                label: "Выйти на улицу",
+                hint: "Вернуться на Глитч-стрит",
+                iconImage: "assets/images/actions/move/glitch.png",
+                effects: [{ type: "move", to: "glitch-street" }]
+            },
             {
                 id: "ramen_eat",
                 label: "Съесть рамен",
@@ -37,13 +43,6 @@ Object.assign(window.GAME_DATA.locations, {
                 restoreAfterTime: { thirst: 0 },
                 text: "Ты берёшь чашку зелёного чая и неспешно пьёшь, глядя на улицу через окно.",
                 image: "assets/images/locations/ramen-tea.jpg"
-            },
-            {
-                id: "ramen_return",
-                type: "back",
-                label: "Выйти на улицу",
-                hint: "Вернуться на Глитч-стрит",
-                effects: [{ type: "move", to: "glitch-street" }]
             }
         ]
     }

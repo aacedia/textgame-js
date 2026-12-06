@@ -6,14 +6,14 @@ Object.assign(window.GAME_DATA.locations, {
         imageAlt: "Тёмный бар со сценой и неоновой вывеской",
         description: [
             "Полутёмный бар на Глитч-стрит. На сцене — усилители и барабанная установка, у стойки — пара посетителей.",
-            "По пятницам, субботам и воскресеньям здесь играют рок-концерты. Вход — 150 ¥. Выступают NEON REQUIEM, IRON LOTUS, PAPER TIGERS и LUNAR DRIFT."
+            "Здесь играют рок-концерты. Вход — 150 ¥. Выступают NEON REQUIEM, IRON LOTUS, PAPER TIGERS и LUNAR DRIFT."
         ],
         actions: [
             {
                 id: "rock_bar_return",
-                type: "back",
                 label: "Выйти на улицу",
                 hint: "Вернуться на Глитч-стрит",
+                iconImage: "assets/images/actions/move/door.png",
                 effects: [{ type: "move", to: "glitch-street" }]
             },
             {
@@ -23,13 +23,7 @@ Object.assign(window.GAME_DATA.locations, {
                 iconImage: "assets/images/actions/rock.png",
                 minutes: 120,
                 condition: {
-                    all: [
-                        { variableAtLeast: { name: "money", value: 150 } },
-                        {
-                            weekdayIn: [4, 5, 6],
-                            reason: "Концерты проходят по пятницам, субботам и воскресеньям"
-                        }
-                    ]
+                    variableAtLeast: { name: "money", value: 150 }
                 },
                 // fallback, если вариант почему-то не выбран
                 text: "Ты приходишь в рок-бар и слушаешь живую музыку. Вечер проходит отлично.",

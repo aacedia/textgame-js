@@ -47,6 +47,7 @@ Object.assign(window.GAME_DATA.locations, {
                 type: "link",
                 label: "Поговорить с Нико",
                 hint: "Начать разговор",
+                iconImage: "assets/images/actions/talk.png",
                 condition: {
                     all: [
                         { timeBetween: { from: 13 * 60, to: 21 * 60 } },
@@ -114,6 +115,7 @@ Object.assign(window.GAME_DATA.locations, {
             {
                 id: "play_volleyball",
                 label: "Играть в волейбол",
+                iconImage: "assets/images/actions/volleyball.png",
                 hint: "1 час · +18 настроения · −5 выносливости · +12 усталости",
                 minutes: 60,
                 effects: [

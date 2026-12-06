@@ -36,9 +36,9 @@ Object.assign(window.GAME_DATA.locations, {
         actions: [
             {
                 id: "park_return_street",
-                type: "back",
                 label: "Выйти из парка",
                 hint: "Вернуться в район",
+                iconImage: "assets/images/actions/move/residential.png",
                 effects: [{ type: "move", to: "residential" }]
             },
             {
@@ -86,6 +86,7 @@ Object.assign(window.GAME_DATA.locations, {
                 type: "link",
                 label: "Поговорить с Рин",
                 hint: "Начать разговор",
+                iconImage: "assets/images/actions/talk.png",
                 condition: {
                     all: [
                         { timeBetween: { from: 14 * 60, to: 18 * 60 } },

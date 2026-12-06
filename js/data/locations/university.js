@@ -39,9 +39,9 @@ Object.assign(window.GAME_DATA.locations, {
         actions: [
             {
                 id: "return_street",
-                type: "back",
                 label: "Выйти из университета",
                 hint: "Вернуться в центр",
+                iconImage: "assets/images/actions/move/door.png",
                 effects: [{ type: "move", to: "center" }]
             },
             {
@@ -49,6 +49,7 @@ Object.assign(window.GAME_DATA.locations, {
                 type: "link",
                 label: "Офис администрации",
                 hint: "Стипендия и документы",
+                iconImage: "assets/images/actions/talk.png",
                 condition: { timeBetween: { from: 8 * 60, to: 18 * 60 } },
                 dialogue: "secretary"
             },
@@ -128,7 +129,8 @@ Object.assign(window.GAME_DATA.locations, {
             {
                 id: "go_library",
                 label: "Пойти в библиотеку",
-                hint: "Тишина, книги и заказы",
+                hint: "Подготовка к занятиям и отдых",
+                iconImage: "assets/images/actions/move/library.png",
                 condition: { locationOpen: "library" },
                 effects: [{ type: "move", to: "library" }]
             },
@@ -136,6 +138,7 @@ Object.assign(window.GAME_DATA.locations, {
                 id: "go_gym",
                 label: "Пойти в спортзал",
                 hint: "Размяться и стать выносливее",
+                iconImage: "assets/images/actions/move/gym.png",
                 condition: { locationOpen: "gym" },
                 effects: [{ type: "move", to: "gym" }]
             }

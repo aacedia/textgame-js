@@ -12,9 +12,9 @@ Object.assign(window.GAME_DATA.locations, {
         actions: [
             {
                 id: "electronics_return_street",
-                type: "back",
                 label: "Выйти из магазина",
                 hint: "Вернуться в центр",
+                iconImage: "assets/images/actions/move/door.png",
                 effects: [{ type: "move", to: "center" }]
             },
             {

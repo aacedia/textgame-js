@@ -1,19 +1,18 @@
 Object.assign(window.GAME_DATA.locations, {
     "computer-club": {
         name: "Компьютерный клуб",
-        hours: { from: 18 * 60, to: 6 * 60 },
         defaultExit: "glitch-street",
         image: "assets/images/locations/computer-club.jpg",
         imageAlt: "Компьютерный клуб: ряды мониторов и неон",
         description: [
             "Тёмный зал с рядами мониторов. За стойкой дремлет администратор, из колонок доносится электронная музыка.",
-            "Можно поиграть час за 100 ¥."
+            "Клуб открыт круглосуточно. Можно поиграть час за 100 ¥."
         ],
         extraDescription: [
             {
                 condition: {
                     all: [
-                        { timeBetween: { from: 18 * 60, to: 6 * 60 } },
+                        { timeBetween: { from: 15 * 60, to: 2 * 60 } },
                         { variableDiffers: { name: "lastHitoriDay", other: "day" } }
                     ]
                 },
@@ -26,7 +25,7 @@ Object.assign(window.GAME_DATA.locations, {
             {
                 condition: {
                     all: [
-                        { timeBetween: { from: 18 * 60, to: 6 * 60 } },
+                        { timeBetween: { from: 15 * 60, to: 2 * 60 } },
                         { not: { variableDiffers: { name: "lastHitoriDay", other: "day" } } }
                     ]
                 },
@@ -35,13 +34,21 @@ Object.assign(window.GAME_DATA.locations, {
         ],
         actions: [
             {
+                id: "computer_club_return",
+                label: "Выйти на улицу",
+                hint: "Вернуться на Глитч-стрит",
+                iconImage: "assets/images/actions/move/door.png",
+                effects: [{ type: "move", to: "glitch-street" }]
+            },
+            {
                 id: "hitori_talk",
                 type: "link",
                 label: "Поговорить с Хитори",
                 hint: "Начать разговор",
+                iconImage: "assets/images/actions/talk.png",
                 condition: {
                     all: [
-                        { timeBetween: { from: 18 * 60, to: 6 * 60 } },
+                        { timeBetween: { from: 15 * 60, to: 2 * 60 } },
                         { variableDiffers: { name: "lastHitoriDay", other: "day" } }
                     ]
                 },
@@ -64,13 +71,6 @@ Object.assign(window.GAME_DATA.locations, {
                     { type: "changeVariable", name: "fatigue", amount: 8 }
                 ],
                 text: "Ты берёшь наушники, садишься за свободный компьютер и погружаешься в игру. Час пролетает незаметно."
-            },
-            {
-                id: "computer_club_return",
-                type: "back",
-                label: "Выйти на улицу",
-                hint: "Вернуться на Глитч-стрит",
-                effects: [{ type: "move", to: "glitch-street" }]
             }
         ]
     }

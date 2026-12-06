@@ -34,19 +34,21 @@ Object.assign(window.GAME_DATA.locations, {
                 id: "residential_to_apartment",
                 label: "Вернуться домой",
                 hint: "Вернуться в квартиру",
-                iconImage: "assets/images/ui/home.png",
+                iconImage: "assets/images/actions/move/home.png",
                 effects: [{ type: "move", to: "apartment" }]
             },
             {
                 id: "residential_to_center",
                 label: "Пойти в центр города",
                 hint: "Кафе, магазины, университет",
+                iconImage: "assets/images/actions/move/center.png",
                 effects: [{ type: "move", to: "center" }]
             },
             {
                 id: "residential_to_shop",
                 label: "Зайти в магазин",
                 hint: "Продукты и мелочи",
+                iconImage: "assets/images/actions/move/shop.png",
                 condition: { locationOpen: "shop" },
                 effects: [{ type: "move", to: "shop" }]
             },
@@ -54,6 +56,7 @@ Object.assign(window.GAME_DATA.locations, {
                 id: "residential_to_park",
                 label: "Пойти в парк",
                 hint: "Прогуляться по аллее",
+                iconImage: "assets/images/actions/move/park.png",
                 condition: { locationOpen: "park" },
                 effects: [{ type: "move", to: "park" }]
             },
@@ -62,6 +65,7 @@ Object.assign(window.GAME_DATA.locations, {
                 type: "link",
                 label: "Поговорить с Юи",
                 hint: "Начать разговор",
+                iconImage: "assets/images/actions/talk.png",
                 condition: {
                     all: [
                         { timeBetween: { from: 16 * 60, to: 22 * 60 } },
