@@ -6,7 +6,7 @@
   dialogue: {
     text,
     choices: [{ text, index, icon?, iconImage? }],
-    npc: { name, status?, avatar, avatarAlt },
+    npc: { name, status?, showRelation?, avatar, avatarAlt },
     relationship: { value, max, pct }
   } | null
 
@@ -14,8 +14,8 @@
   Кнопки выбора шлют onCommand("dialogue:choose:<index>").
 
   Шапка диалога: аватар, имя, статус (если задан), отношение.
-  Всё по центру. Статус — опциональный, скрывается через hidden,
-  если dialogue.npc.status пуст.
+  Если npc.showRelation === false — блок отношения (подпись + шкала)
+  скрывается через hidden.
 
   Подключается после ui-core.js.
 */
@@ -37,6 +37,7 @@
         const avatarImg = $("dialogue-avatar-img");
         const relationValue = $("dialogue-relation-value");
         const relationFill = $("dialogue-relation-fill");
+        const relationEl = dlg ? dlg.querySelector(".dialogue-relation") : null;
         if (!dlg || !body || !actions) return;
 
         if (!dialogue) {
@@ -123,11 +124,18 @@
                 }
             }
 
-            if (relationValue && dialogue.relationship) {
-                relationValue.textContent = `${dialogue.relationship.value}/${dialogue.relationship.max}`;
+            // Отношение: показываем, если NPC не помечен showRelation: false.
+            const showRelation = dialogue.npc.showRelation !== false;
+            if (relationEl) {
+                relationEl.hidden = !showRelation;
             }
-            if (relationFill && dialogue.relationship) {
-                relationFill.style.width = dialogue.relationship.pct + "%";
+            if (showRelation) {
+                if (relationValue && dialogue.relationship) {
+                    relationValue.textContent = `${dialogue.relationship.value}/${dialogue.relationship.max}`;
+                }
+                if (relationFill && dialogue.relationship) {
+                    relationFill.style.width = dialogue.relationship.pct + "%";
+                }
             }
         }
 

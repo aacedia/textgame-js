@@ -4,7 +4,8 @@
     Game.buildDialogueVM()
 
   Зависит от:
-    window.GAME_DATA — dialogues (узлы), character.npcs (имя/аватар/статус NPC);
+    window.GAME_DATA — dialogues (узлы), character.npcs (имя/аватар/статус NPC,
+                       флаг showRelation);
     window.Rules     — checkCondition (фильтр вариантов по условиям);
     Game.getState    — dialogue { id, nodeId }, variables (relationship_<npcId>).
 
@@ -62,6 +63,7 @@ window.Game = window.Game || {};
             npc: {
                 name: npc.name || npcId,
                 status: npc.status || "",
+                showRelation: npc.showRelation !== false,
                 avatar: npc.avatar || "",
                 avatarAlt: npc.avatarAlt || npc.name || "NPC"
             },

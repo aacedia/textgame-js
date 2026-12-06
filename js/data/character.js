@@ -34,6 +34,7 @@ Object.assign(window.GAME_DATA.character, {
         secretary: {
             name: "Секретарь",
             status: "Сотрудница офиса",
+            showRelation: false,
             avatar: "assets/images/characters/secretary.png",
             avatarAlt: "Портрет секретаря",
             description: "Девушка-секретарь в офисе администрации. Ведёт документацию и выдаёт стипендию."

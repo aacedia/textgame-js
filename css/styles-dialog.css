@@ -221,6 +221,10 @@ dialog::backdrop {
   gap: 6px;
 }
 
+.dialogue-relation[hidden] {
+  display: none;
+}
+
 .dialogue-relation__label {
   margin: 0;
 }
