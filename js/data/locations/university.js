@@ -45,6 +45,22 @@ Object.assign(window.GAME_DATA.locations, {
                 effects: [{ type: "move", to: "center" }]
             },
             {
+                id: "go_library",
+                label: "Пойти в библиотеку",
+                hint: "Подготовка к занятиям и отдых",
+                iconImage: "assets/images/actions/move/library.png",
+                condition: { locationOpen: "library" },
+                effects: [{ type: "move", to: "library" }]
+            },
+            {
+                id: "go_gym",
+                label: "Пойти в спортзал",
+                hint: "Размяться и стать выносливее",
+                iconImage: "assets/images/actions/move/gym.png",
+                condition: { locationOpen: "gym" },
+                effects: [{ type: "move", to: "gym" }]
+            },
+            {
                 id: "go_office",
                 type: "link",
                 label: "Офис администрации",
@@ -52,15 +68,6 @@ Object.assign(window.GAME_DATA.locations, {
                 iconImage: "assets/images/actions/talk.png",
                 condition: { timeBetween: { from: 8 * 60, to: 18 * 60 } },
                 dialogue: "secretary"
-            },
-            {
-                id: "look_hall",
-                label: "Осмотреть холл",
-                hint: "Изучить доску объявлений",
-                iconImage: "assets/images/actions/look.png",
-                effects: [{ type: "setFlag", flag: "sawNoticeboard", value: true }],
-                text: "На доске объявлений висят расписание и афиша студенческого клуба.",
-                image: "assets/images/locations/university-hall.jpg"
             },
             {
                 id: "attend_class",
@@ -127,21 +134,14 @@ Object.assign(window.GAME_DATA.locations, {
                 ]
             },
             {
-                id: "go_library",
-                label: "Пойти в библиотеку",
-                hint: "Подготовка к занятиям и отдых",
-                iconImage: "assets/images/actions/move/library.png",
-                condition: { locationOpen: "library" },
-                effects: [{ type: "move", to: "library" }]
+                id: "look_hall",
+                label: "Осмотреть холл",
+                hint: "Изучить доску объявлений",
+                iconImage: "assets/images/actions/look.png",
+                effects: [{ type: "setFlag", flag: "sawNoticeboard", value: true }],
+                text: "На доске объявлений висят расписание и афиша студенческого клуба.",
+                image: "assets/images/locations/university-hall.jpg"
             },
-            {
-                id: "go_gym",
-                label: "Пойти в спортзал",
-                hint: "Размяться и стать выносливее",
-                iconImage: "assets/images/actions/move/gym.png",
-                condition: { locationOpen: "gym" },
-                effects: [{ type: "move", to: "gym" }]
-            }
         ]
     }
 });
