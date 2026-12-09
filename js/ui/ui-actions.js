@@ -7,7 +7,7 @@
   actions: [{
     id, label, hint, available, unavailableReason?,
     accent?, recent?, count?, type?, choices?,
-    itemIcon?, itemIconImage?
+    itemIcon?, itemIconImage?, isMove?
   }]
 
   Разметка кнопки действия:
@@ -16,6 +16,12 @@
       <span class="hint">…</span>
       <span class="action-head"><img|span class="action-icon-…"></span>
     </button>
+
+  Строка иконок-переходов (#actions-links):
+    Показывается над сеткой кнопок. Содержит иконки всех доступных
+    действий-переходов (isMove: true) с itemIconImage. Клик по иконке
+    вызывает onAction(id) — тот же переход, что и кнопка. Если доступных
+    переходов нет — строка скрыта (hidden).
 
   Подключается после ui-core.js.
 */
@@ -63,9 +69,54 @@
         dialog.showModal();
     }
 
+    /* ---------- иконки-переходы ---------- */
+
+    // Рендер строки иконок-переходов.
+    // Берём только доступные действия с isMove === true и itemIconImage.
+    // Клик по иконке = onAction(id) — тот же переход, что и кнопка.
+    function renderActionLinks(actions) {
+        const root = $("actions-links");
+        if (!root) return;
+
+        const moveActions = actions.filter(action =>
+            action.available && action.isMove && action.itemIconImage
+        );
+
+        root.replaceChildren();
+        if (!moveActions.length) {
+            root.hidden = true;
+            return;
+        }
+
+        moveActions.forEach(action => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "action-link";
+            btn.title = action.label;
+            btn.setAttribute("aria-label", action.label);
+
+            const img = document.createElement("img");
+            img.className = "action-link__icon";
+            img.src = action.itemIconImage;
+            img.alt = "";
+            img.onerror = () => btn.remove(); // битая иконка — убираем кнопку
+            btn.appendChild(img);
+
+            btn.addEventListener("click", () => {
+                getHandlers().onAction(action.id);
+            });
+
+            root.appendChild(btn);
+        });
+
+        root.hidden = false;
+    }
+
     /* ---------- действия ---------- */
 
     function renderActions(actions) {
+        renderActionLinks(actions);
+
         const root = $("actions");
         root.replaceChildren();
         actions.forEach(action => {

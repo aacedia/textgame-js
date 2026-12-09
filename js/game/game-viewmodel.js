@@ -301,7 +301,8 @@ window.Game = window.Game || {};
         type: action.type || "action",
         choices: action.choices || null,
         itemIcon,
-        itemIconImage
+        itemIconImage,
+        isMove: (action.effects || []).some(e => e && e.type === "move")
       });
     });
 

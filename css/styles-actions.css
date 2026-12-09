@@ -4,6 +4,9 @@
 
   Раскладка кнопки: заголовок и подсказка — слева, иконка — справа
   на всю высоту кнопки (grid-области title/hint слева, icon справа).
+
+  Над сеткой кнопок — строка иконок-переходов (#actions-links):
+  иконки доступных действий-переходов по центру, клик = переход.
 */
 .actions {
   padding: 13px;
@@ -67,6 +70,74 @@
 .status-slot .badge__sub {
   font-size: 10px;
   font-weight: 500;
+}
+
+/* ---------- Иконки-переходы (первая строка панели действий) ---------- */
+
+.actions-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 10px 13px 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.actions-links[hidden] {
+  display: none;
+}
+
+.actions-links::-webkit-scrollbar {
+  height: 6px;
+}
+
+.actions-links::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.actions-links::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 99px;
+}
+
+.actions-links::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+.action-link {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+
+.action-link:hover:not(:disabled) {
+  background: var(--accent-2);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.action-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.action-link__icon {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
 }
 
 /* ---------- Базовая раскладка кнопки действия ---------- */
