@@ -71,7 +71,7 @@
         // Минимальное смещение, после которого жест считается свайпом, а не тапом.
         const SWIPE_MIN_PX = 8;
 
-        let active = null; // { side, startX, startTime, el, width, mode, capture }
+        let active = null; // { side, startX, startY, startTime, el, width, mode, capture }
 
         function drawerWidth(el) {
             return el.getBoundingClientRect().width || 0;
@@ -86,6 +86,23 @@
             );
         }
 
+        // Есть ли у элемента (или его предков до root) вертикальный скролл.
+        // Нужно, чтобы не начинать свайп-закрытие, когда палец на списке
+        // заданий / инвентаре / логе — там пользователь хочет скроллить.
+        function hasScrollableAncestor(target, root) {
+            let el = target;
+            while (el && el !== root) {
+                if (el.scrollHeight > el.clientHeight + 1) {
+                    const oy = window.getComputedStyle(el).overflowY;
+                    if (oy === "auto" || oy === "scroll" || oy === "overlay") {
+                        return true;
+                    }
+                }
+                el = el.parentElement;
+            }
+            return false;
+        }
+
         function onPointerDown(e) {
             if (!isMobile()) return;
             if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -96,19 +113,40 @@
 
             // Левый край и левая шторка закрыта → открываем
             if (x <= EDGE && !layout.classList.contains("side-open")) {
-                active = { side: "left", startX: x, startTime: performance.now(), el: side, width: drawerWidth(side), mode: "open", capture: false };
+                active = {
+                    side: "left", startX: x, startY: e.clientY,
+                    startTime: performance.now(), el: side,
+                    width: drawerWidth(side), mode: "open", capture: false
+                };
             }
             // Правый край и правая шторка закрыта → открываем
             else if (x >= w - EDGE && !layout.classList.contains("side-right-open")) {
-                active = { side: "right", startX: x, startTime: performance.now(), el: sideRight, width: drawerWidth(sideRight), mode: "open", capture: false };
+                active = {
+                    side: "right", startX: x, startY: e.clientY,
+                    startTime: performance.now(), el: sideRight,
+                    width: drawerWidth(sideRight), mode: "open", capture: false
+                };
             }
-            // Тянем по открытой левой шторке → закрываем
-            else if (layout.classList.contains("side-open") && x <= drawerWidth(side)) {
-                active = { side: "left", startX: x, startTime: performance.now(), el: side, width: drawerWidth(side), mode: "close", capture: false };
+            // Тянем по открытой левой шторке → закрываем, но только если
+            // палец не на прокручиваемом контенте (иначе это скролл списка).
+            else if (layout.classList.contains("side-open")
+                && x <= drawerWidth(side)
+                && !hasScrollableAncestor(e.target, side)) {
+                active = {
+                    side: "left", startX: x, startY: e.clientY,
+                    startTime: performance.now(), el: side,
+                    width: drawerWidth(side), mode: "close", capture: false
+                };
             }
-            // Тянем по открытой правой шторке → закрываем
-            else if (layout.classList.contains("side-right-open") && x >= w - drawerWidth(sideRight)) {
-                active = { side: "right", startX: x, startTime: performance.now(), el: sideRight, width: drawerWidth(sideRight), mode: "close", capture: false };
+            // Тянем по открытой правой шторке → закрываем, аналогично.
+            else if (layout.classList.contains("side-right-open")
+                && x >= w - drawerWidth(sideRight)
+                && !hasScrollableAncestor(e.target, sideRight)) {
+                active = {
+                    side: "right", startX: x, startY: e.clientY,
+                    startTime: performance.now(), el: sideRight,
+                    width: drawerWidth(sideRight), mode: "close", capture: false
+                };
             }
 
             if (active) {
@@ -119,12 +157,19 @@
         function onPointerMove(e) {
             if (!active) return;
             const dx = e.clientX - active.startX;
+            const dy = e.clientY - (active.startY ?? e.clientY);
 
             // До порога — не трогаем шторку и не захватываем указатель.
             if (!active.capture && Math.abs(dx) < SWIPE_MIN_PX) return;
 
             // Начался настоящий свайп: захватываем указатель и дальше ведём жест.
             if (!active.capture) {
+                // Если вертикальное смещение больше горизонтального — это
+                // скролл, а не свайп. Отпускаем жест, пусть скроллит.
+                if (Math.abs(dy) > Math.abs(dx)) {
+                    active = null;
+                    return;
+                }
                 active.capture = true;
                 active.el.setPointerCapture?.(e.pointerId);
             }
