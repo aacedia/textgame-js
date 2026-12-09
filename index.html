@@ -24,16 +24,9 @@
   <div id="mainmenu-root"></div>
   <div class="game">
     <div class="layout">
-      <!-- Левая колонка: вкладки (задания/инвентарь) и управление -->
+      <!-- Левая колонка: управление (сверху) + вкладки (задания/инвентарь) -->
       <aside class="side">
-        <!-- Верхняя часть: вкладки, растягивается и скроллится -->
-        <div class="side-top" data-wheel-click>
-          <section class="panel">
-            <div class="tabs" id="tabs"></div>
-            <div class="tabcontent" id="side-content"></div>
-          </section>
-        </div>
-        <!-- Нижняя часть: управление, прижато к низу -->
+        <!-- Верхняя часть: управление, свёрнуто по умолчанию -->
         <div class="side-bottom" data-wheel-click>
           <section class="panel">
             <button type="button" class="heading-base heading--toggle" id="controls-toggle" aria-expanded="false"
@@ -53,6 +46,13 @@
                 <button data-command="menu">Выйти в меню</button>
               </div>
             </div>
+          </section>
+        </div>
+        <!-- Нижняя часть: вкладки (задания/инвентарь), растягивается и скроллится -->
+        <div class="side-top" data-wheel-click>
+          <section class="panel">
+            <div class="tabs" id="tabs"></div>
+            <div class="tabcontent" id="side-content"></div>
           </section>
         </div>
       </aside>
@@ -149,7 +149,6 @@
     <div class="dialogactions">
       <button id="settings-close" class="primary">Готово</button>
     </div>
-  </dialog>
   </dialog>
   <dialog id="dialogue-dialog">
     <div class="dialogue-header">

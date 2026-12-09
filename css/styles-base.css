@@ -86,10 +86,10 @@ body {
   min-height: 0;
 }
 
-/* Левая колонка: вкладки + управление */
+/* Левая колонка: управление (сверху) + вкладки (снизу, растягиваются) */
 .side {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: 14px;
   min-height: 0;
 }

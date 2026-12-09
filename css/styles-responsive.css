@@ -7,6 +7,10 @@
       бургеры встроены в шапку локации, свайп от края.
 
   Тёмная тема: фон шторок — тёмный panel, тень глубже, затемнение плотнее.
+
+  В мобильном режиме .side становится display: block, поэтому порядок
+  элементов определяется DOM: сверху «Управление» (.side-bottom),
+  ниже «Задания/Инвентарь» (.side-top) — как на десктопе.
 */
 
 /* ---------- Кнопки-бургеры (по умолчанию скрыты) ---------- */
@@ -232,6 +236,45 @@
   .main-top {
     overflow: visible;
     padding-right: 0;
+  }
+
+  /* ---------- Вкладки внутри шторки: задания/инвентарь растягиваются ---------- */
+
+  /* На мобильном .side — display: block, поэтому grid-правила
+     из styles-base.css (.side-top .panel:last-child ...) не работают.
+     Возвращаем flex-раскладку внутри шторки, чтобы .quests и .inventory
+     скроллились, если контента больше, чем высота шторки. */
+
+  .side .side-top {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .side .side-top .panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+
+  .side .side-top .panel .tabs {
+    flex: 0 0 auto;
+  }
+
+  .side .side-top .panel .tabcontent {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .side .side-top .panel .tabcontent>.inventory,
+  .side .side-top .panel .tabcontent>.quests {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
   }
 }
 
