@@ -130,11 +130,7 @@ Object.assign(window.GAME_DATA.items, {
                 { type: "changeVariable", name: "stamina", amount: -1 },
                 { type: "changeVariable", name: "fatigue", amount: 2 }
             ],
-            randomTexts: (window.GAME_DATA.tracks || []).map(track => ({
-                text: "Ты включаешь плеер. Играет ",
-                link: { text: track.title, href: track.href },
-                after: "."
-            }))
+            text: "Ты включаешь плеер. Музыка поднимает настроение."
         }
     },
     zarathustra: {

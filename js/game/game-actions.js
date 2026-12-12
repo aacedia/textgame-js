@@ -398,12 +398,8 @@ window.Game = window.Game || {};
       ...info
     ]);
 
-    // Текст: случайный из randomTexts, если задан.
-    // randomTexts может содержать как строки, так и объекты с полем link.
-    let useText = use.text;
-    if (Array.isArray(use.randomTexts) && use.randomTexts.length) {
-      useText = use.randomTexts[Math.floor(Math.random() * use.randomTexts.length)];
-    }
+    // Текст использования: use.text (строка или объект { text, link, after }).
+    const useText = use.text;
 
     const batch = [];
     if (typeof useText === "string") {
