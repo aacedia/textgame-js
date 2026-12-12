@@ -62,7 +62,7 @@ Object.assign(window.GAME_DATA.locations, {
             {
                 id: "train_with_niko",
                 label: "Тренироваться с Нико",
-                hint: "30 минут · +2 к максимуму выносливости · −10 выносливости",
+                hint: "30 минут · +1 к выносливости · −10 запаса сил",
                 iconImage: "assets/images/actions/training.png",
                 minutes: 30,
                 condition: {
@@ -71,12 +71,17 @@ Object.assign(window.GAME_DATA.locations, {
                         { timeBetween: { from: 13 * 60, to: 21 * 60 } },
                         { variableDiffers: { name: "lastNikoTrainDay", other: "day" } },
                         { variableAtLeast: { name: "stamina", value: 10 } },
-                        { not: { variableAtLeast: { name: "staminaMax", value: 100 } } }
+                        { not: { variableAtLeast: { name: "nikoTrainingsTotal", value: 25 } } }
                     ]
                 },
-                hiddenWhen: { not: { flag: "nikoTrainingAgreed" } },
+                hiddenWhen: {
+                    any: [
+                        { not: { flag: "nikoTrainingAgreed" } },
+                        { variableAtLeast: { name: "nikoTrainingsTotal", value: 25 } }
+                    ]
+                },
                 effects: [
-                    { type: "changeVariable", name: "staminaMax", amount: 2 },
+                    { type: "castSpell", spell: "nikoTraining" },
                     { type: "changeVariable", name: "stamina", amount: -10 },
                     { type: "changeVariable", name: "fatigue", amount: 8 },
                     { type: "changeVariable", name: "hunger", amount: 8 },
@@ -90,18 +95,19 @@ Object.assign(window.GAME_DATA.locations, {
             {
                 id: "train_at_gym",
                 label: "Тренироваться",
-                hint: "1 час · +4 к максимуму выносливости · −20 выносливости",
+                hint: "1 час · +1 к выносливости · −20 запаса сил",
                 iconImage: "assets/images/actions/training.png",
                 minutes: 60,
                 condition: {
                     all: [
                         { variableDiffers: { name: "lastTrainDay", other: "day" } },
                         { variableAtLeast: { name: "stamina", value: 20 } },
-                        { not: { variableAtLeast: { name: "staminaMax", value: 100 } } }
+                        { not: { variableAtLeast: { name: "gymTrainingsTotal", value: 25 } } }
                     ]
                 },
+                hiddenWhen: { variableAtLeast: { name: "gymTrainingsTotal", value: 25 } },
                 effects: [
-                    { type: "changeVariable", name: "staminaMax", amount: 4 },
+                    { type: "castSpell", spell: "gymTraining" },
                     { type: "changeVariable", name: "stamina", amount: -20 },
                     { type: "changeVariable", name: "hunger", amount: 15 },
                     { type: "changeVariable", name: "thirst", amount: 15 },
@@ -116,7 +122,7 @@ Object.assign(window.GAME_DATA.locations, {
                 id: "play_volleyball",
                 label: "Играть в волейбол",
                 iconImage: "assets/images/actions/volleyball.png",
-                hint: "1 час · +18 настроения · −5 выносливости · +12 усталости",
+                hint: "1 час · +18 настроения · −5 запаса сил · +12 усталости",
                 minutes: 60,
                 effects: [
                     { type: "changeVariable", name: "mood", amount: 18 },

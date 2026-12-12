@@ -45,6 +45,21 @@ window.Game = window.Game || {};
     if (!base.streakAction) base.streakAction = null;
     if (base.streakCount == null) base.streakCount = 0;
 
+    if (!base.stats || typeof base.stats !== "object") {
+      base.stats = { base: {}, equipment: [], effects: [] };
+    }
+    if (!base.stats.base || typeof base.stats.base !== "object") {
+      base.stats.base = {};
+    }
+    const defaults = GAME_DATA.statsDefaults || { base: {} };
+    Object.keys(defaults.base || {}).forEach(key => {
+      if (base.stats.base[key] == null) {
+        base.stats.base[key] = Number(defaults.base[key]);
+      }
+    });
+    if (!Array.isArray(base.stats.equipment)) base.stats.equipment = [];
+    if (!Array.isArray(base.stats.effects)) base.stats.effects = [];
+
     const s = (window.Settings) ? window.Settings.read() : null;
     base.needsEnabled = s ? s.needsEnabled === true : false;
     base.playerName = s && typeof s.playerName === "string" ? s.playerName : "";

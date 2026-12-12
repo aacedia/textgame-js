@@ -230,6 +230,11 @@
     if (Array.isArray(info.bars)) {
       root.appendChild(buildBars(info.bars));
     }
+
+    // Характеристики (charisma, vitality, intelligence, endurance, luck)
+    if (Array.isArray(info.stats) && info.stats.length) {
+      root.appendChild(buildStats(info.stats));
+    }
   }
 
   function buildBars(bars) {
@@ -267,6 +272,49 @@
       row.appendChild(value);
       wrap.appendChild(row);
     });
+    return wrap;
+  }
+
+  function buildStats(stats) {
+    const wrap = document.createElement("div");
+    wrap.className = "character-stats";
+
+    const heading = document.createElement("div");
+    heading.className = "character-stats__heading";
+    heading.textContent = "Характеристики";
+    wrap.appendChild(heading);
+
+    const list = document.createElement("div");
+    list.className = "character-stats__list";
+
+    stats.forEach(stat => {
+      const row = document.createElement("div");
+      row.className = "character-stat";
+      if (stat.description) {
+        row.title = stat.description;
+        row.classList.add("character-stat--with-tooltip");
+      }
+
+      const icon = document.createElement("span");
+      icon.className = "character-stat__icon";
+      icon.textContent = stat.icon || "•";
+      icon.setAttribute("aria-hidden", "true");
+
+      const label = document.createElement("span");
+      label.className = "character-stat__label";
+      label.textContent = stat.label;
+
+      const value = document.createElement("span");
+      value.className = "character-stat__value";
+      value.textContent = String(stat.value);
+
+      row.appendChild(icon);
+      row.appendChild(label);
+      row.appendChild(value);
+      list.appendChild(row);
+    });
+
+    wrap.appendChild(list);
     return wrap;
   }
 

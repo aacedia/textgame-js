@@ -44,7 +44,7 @@ Object.assign(window.GAME_DATA.locations, {
             {
                 id: "walk_park",
                 label: "Прогуляться по парку",
-                hint: "30 минут · +15 настроения · −3 выносливости · +5 усталости",
+                hint: "30 минут · +15 настроения · −3 запаса сил · +5 усталости",
                 iconImage: "assets/images/actions/walk.png",
                 minutes: 30,
                 effects: [
@@ -58,20 +58,20 @@ Object.assign(window.GAME_DATA.locations, {
             {
                 id: "roller_skating",
                 label: "Покататься на роликах",
-                hint: "200 ¥ · 2 часа · +5 к максимуму здоровья",
+                hint: "200 ¥ · 2 часа · +1 к живучести",
                 iconImage: "assets/images/actions/training.png",
                 minutes: 120,
                 condition: {
                     all: [
                         { variableAtLeast: { name: "money", value: 200 } },
                         { variableDiffers: { name: "lastSkatingDay", other: "day" } },
-                        { not: { variableAtLeast: { name: "healthMax", value: 100 } } }
+                        { not: { variableAtLeast: { name: "parkSkatesTotal", value: 25 } } }
                     ]
                 },
-                hiddenWhen: { variableAtLeast: { name: "healthMax", value: 100 } },
+                hiddenWhen: { variableAtLeast: { name: "parkSkatesTotal", value: 25 } },
                 effects: [
                     { type: "changeVariable", name: "money", amount: -200 },
-                    { type: "changeVariable", name: "healthMax", amount: 5 },
+                    { type: "castSpell", spell: "parkSkating" },
                     { type: "setVariableFromVariable", name: "lastSkatingDay", from: "day" },
                     { type: "changeVariable", name: "fatigue", amount: 10 },
                     { type: "changeVariable", name: "hunger", amount: 10 },

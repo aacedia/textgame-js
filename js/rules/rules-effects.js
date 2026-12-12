@@ -234,8 +234,7 @@
                     after = Math.max(0, Math.min(max, after));
                 }
                 if (effect.name === "staminaMax") {
-                    const cap = Number(gameData.staminaMax ?? 100);
-                    after = Math.max(0, Math.min(cap, after));
+                    after = Math.max(0, after);
                     const cur = Number(next.variables.stamina) || 0;
                     if (cur > after) next.variables.stamina = after;
                 }
@@ -244,8 +243,7 @@
                     after = Math.max(0, Math.min(max, after));
                 }
                 if (effect.name === "healthMax") {
-                    const cap = Number(gameData.healthMax ?? 100);
-                    after = Math.max(0, Math.min(cap, after));
+                    after = Math.max(0, after);
                     const cur = Number(next.variables.health) || 0;
                     if (cur > after) next.variables.health = after;
                 }

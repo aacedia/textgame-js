@@ -4,10 +4,11 @@
     Game.buildCharacterVM()
 
   Зависит от:
-    window.GAME_DATA — character (имя/аватар/описание), needsMax, moodMax,
-                       staminaMax, healthMax;
+    window.GAME_DATA — character (имя/аватар/описание, метаданные характеристик),
+                       needsMax, moodMax, staminaMax, healthMax;
+    window.Rules     — getStat (итоговое значение характеристики);
     window.Settings  — avatarSrc(id) — путь к картинке аватара;
-    Game.getState    — variables, needsEnabled, playerName, avatar.
+    Game.getState    — variables, needsEnabled, playerName, avatar, stats.
 
   Подключается после game-state.js,
   до game-viewmodel.js (там buildSideVM вызывает Game.buildCharacterVM).
@@ -61,7 +62,7 @@ window.Game = window.Game || {};
         if (needsEnabled) {
             bars.push(
                 {
-                    key: "stamina", label: "Выносливость",
+                    key: "stamina", label: "Запас сил",
                     value: stamina, max: staminaMax, color: "stamina",
                     level: level(stamina, "low"),
                     tooltip: "Тратится на подработку. Растёт от тренировок в спортзале."
@@ -104,12 +105,26 @@ window.Game = window.Game || {};
             if (src) avatar = src;
         }
 
+        // Характеристики: метаданные из GAME_DATA.character.stats,
+        // итоговые значения — через Rules.getStat (учитывает экипировку и эффекты).
+        const statsMeta = (GAME_DATA.character && GAME_DATA.character.stats) || [];
+        const stats = statsMeta.map(meta => ({
+            key: meta.key,
+            label: meta.label,
+            icon: meta.icon || "",
+            description: meta.description || "",
+            value: (typeof Rules.getStat === "function")
+                ? Rules.getStat(state, GAME_DATA, meta.key)
+                : (Number(state.stats && state.stats.base && state.stats.base[meta.key]) || 0)
+        }));
+
         return {
             name: displayName,
             avatar,
             avatarAlt: ch.avatarAlt || displayName,
             description: ch.description || "",
-            bars
+            bars,
+            stats
         };
     }
 

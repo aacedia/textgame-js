@@ -70,16 +70,9 @@ window.Settings = (() => {
         {
             key: "needsEnabled",
             type: "boolean",
-            default: false,
+            default: true,
             label: "Режим выживания",
             hint: "Голод, жажда, усталость, выносливость, настроение и их влияние на игру"
-        },
-        {
-            key: "scrollClickEnabled",
-            type: "boolean",
-            default: false,
-            label: "Прокрутка вниз колёсиком = левый клик",
-            hint: "Крутите колесо над действием или ссылкой — сработает как нажатие левой кнопкой мыши"
         },
         {
             key: "showLinkActions",
