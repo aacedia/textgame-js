@@ -10,6 +10,18 @@
     window.Settings  — avatarSrc(id) — путь к картинке аватара;
     Game.getState    — variables, needsEnabled, playerName, avatar, stats.
 
+  Возвращает:
+    {
+      name, avatar, avatarAlt, description,
+      resourceBars: [{ key, label, value, max, color, level, tooltip }],
+      needBars:     [{ key, label, value, max, color, level, tooltip }],
+      stats:        [{ key, label, icon, description, value }]
+    }
+
+  resourceBars — «Ресурсы»: health, stamina, mood.
+  needBars     — «Потребности»: hunger, thirst, fatigue.
+  При needsEnabled === false: resourceBars = [health], needBars = [].
+
   Подключается после game-state.js,
   до game-viewmodel.js (там buildSideVM вызывает Game.buildCharacterVM).
 */
@@ -50,9 +62,10 @@ window.Game = window.Game || {};
         const staminaMax = v.staminaMax ?? GAME_DATA.staminaMax ?? 100;
         const healthMax = v.healthMax ?? GAME_DATA.healthMax ?? 100;
 
-        const bars = [];
+        // ---------- Ресурсы: health, stamina, mood ----------
+        const resourceBars = [];
 
-        bars.push({
+        resourceBars.push({
             key: "health", label: "Здоровье",
             value: health, max: healthMax, color: "health",
             level: level(health, "low"),
@@ -60,7 +73,7 @@ window.Game = window.Game || {};
         });
 
         if (needsEnabled) {
-            bars.push(
+            resourceBars.push(
                 {
                     key: "stamina", label: "Запас сил",
                     value: stamina, max: staminaMax, color: "stamina",
@@ -72,7 +85,15 @@ window.Game = window.Game || {};
                     value: mood, max: moodMax, color: "mood",
                     level: level(mood, "low"),
                     tooltip: "Падает со временем, быстрее при высоких потребностях. При 0 потребности растут вдвое быстрее."
-                },
+                }
+            );
+        }
+
+        // ---------- Потребности: hunger, thirst, fatigue ----------
+        const needBars = [];
+
+        if (needsEnabled) {
+            needBars.push(
                 {
                     key: "hunger", label: "Голод",
                     value: hunger, max: needsMax, color: "hunger",
@@ -123,7 +144,8 @@ window.Game = window.Game || {};
             avatar,
             avatarAlt: ch.avatarAlt || displayName,
             description: ch.description || "",
-            bars,
+            resourceBars,
+            needBars,
             stats
         };
     }

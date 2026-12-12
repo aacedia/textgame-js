@@ -548,6 +548,29 @@
   color: var(--accent-3);
 }
 
+/* ---------- Группы полосок (Ресурсы / Потребности) ---------- */
+
+.character-group {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+}
+
+.character-group__heading {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 6px 0 2px;
+  text-align: center;
+}
+
+/* Первая группа — без верхнего отступа */
+.character-group:first-of-type .character-group__heading {
+  margin-top: 0;
+}
+
 /* ---------- Вкладка «Экипировка» (правая колонка) ---------- */
 
 .equip-heading {

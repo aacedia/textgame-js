@@ -267,9 +267,14 @@
       root.appendChild(descEl);
     }
 
-    // Полоски
-    if (Array.isArray(info.bars)) {
-      root.appendChild(buildBars(info.bars));
+    // Ресурсы
+    if (Array.isArray(info.resourceBars) && info.resourceBars.length) {
+      root.appendChild(buildBarGroup("Ресурсы", info.resourceBars));
+    }
+
+    // Потребности
+    if (Array.isArray(info.needBars) && info.needBars.length) {
+      root.appendChild(buildBarGroup("Потребности", info.needBars));
     }
   }
 
@@ -409,6 +414,19 @@
       row.appendChild(value);
       wrap.appendChild(row);
     });
+    return wrap;
+  }
+
+  function buildBarGroup(heading, bars) {
+    const wrap = document.createElement("div");
+    wrap.className = "character-group";
+
+    const h = document.createElement("div");
+    h.className = "character-group__heading";
+    h.textContent = heading;
+    wrap.appendChild(h);
+
+    wrap.appendChild(buildBars(bars));
     return wrap;
   }
 
