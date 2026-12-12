@@ -2,7 +2,6 @@ Object.assign(window.GAME_DATA.locations, {
     library: {
         name: "Библиотека",
         hours: { from: 8 * 60, to: 20 * 60 },
-        closedWeekdays: [5, 6],
         defaultExit: "university",
         image: "assets/images/locations/library.jpg",
         description: [

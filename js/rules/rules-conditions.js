@@ -120,6 +120,10 @@
             if (inner.locationOpen) {
                 return "Сейчас закрыто";
             }
+            // not: { weekdayIn } — сегодня не тот день.
+            if (inner.weekdayIn) {
+                return "Сегодня недоступно";
+            }
             // not: { not } — двойное отрицание.
             if (inner.not) {
                 return describeConditionFailure(inner.not, state, gameData);

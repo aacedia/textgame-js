@@ -2,7 +2,6 @@ Object.assign(window.GAME_DATA.locations, {
     university: {
         name: "Университет",
         hours: { from: 8 * 60, to: 20 * 60 },
-        closedWeekdays: [5, 6],
         defaultExit: "center",
         image: "assets/images/locations/university.jpg",
         description: [
@@ -72,13 +71,17 @@ Object.assign(window.GAME_DATA.locations, {
             {
                 id: "attend_class",
                 label: "Посетить занятие",
-                hint: "Один раз в день · нужен блокнот",
+                hint: "Один раз в день · нужен блокнот · по будням",
                 iconImage: "assets/images/items/notebook.png",
                 minutes: 90,
                 condition: {
                     all: [
                         { item: "notebook" },
-                        { variableDiffers: { name: "lastClassDay", other: "day" } }
+                        { variableDiffers: { name: "lastClassDay", other: "day" } },
+                        {
+                            not: { weekdayIn: [5, 6] },
+                            reason: "Сегодня занятий нет"
+                        }
                     ]
                 },
                 effects: [
