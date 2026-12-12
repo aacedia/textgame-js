@@ -69,6 +69,7 @@
   max-height: 320px;
   overflow-y: auto;
   padding-right: 4px;
+  align-content: start;   /* строки по контенту, не растягиваются */
 
   /* Firefox */
   scrollbar-width: thin;
@@ -216,6 +217,30 @@
   line-height: 1.45;
 }
 
+/* Правая колонка: контент вкладок «Персонаж» / «Характеристики» / «Экипировка» */
+#character-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Вкладка «Персонаж»: центрирование (аватар, имя, полоски) */
+#character-content.character-content--profile {
+  align-items: center;
+}
+
+/* Полоски и характеристики внутри — на всю ширину */
+#character-content .character-bars,
+#character-content .character-stats {
+  width: 100%;
+}
+
+/* Экипировка на всю ширину */
+#character-content .equipment,
+#character-content .equip-heading {
+  width: 100%;
+}
+
 /* ---------- Полоски характеристик ---------- */
 
 .character-bars {
@@ -324,6 +349,7 @@
   max-height: 320px;
   overflow-y: auto;
   padding-right: 4px;
+  align-content: start;   /* строки по контенту, не растягиваются */
 
   /* Firefox */
   scrollbar-width: thin;
@@ -520,4 +546,99 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--accent-3);
+}
+
+/* ---------- Вкладка «Экипировка» (правая колонка) ---------- */
+
+.equip-heading {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 10px 0 6px;
+}
+
+.equip-heading:first-child {
+  margin-top: 0;
+}
+
+.equipment {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+  display: grid;
+  gap: 6px;
+  align-content: start;   /* строки по контенту, не растягиваются */
+}
+
+.equipment-row {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  grid-template-areas:
+    "icon body"
+    "action action";
+  align-items: start;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px;
+  background: var(--panel);
+}
+
+.equipment-row__icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: #2a241c;
+  font-size: 18px;
+}
+
+.equipment-row__icon-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.equipment-row__body {
+  grid-area: body;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.equipment-row__title {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text);
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+}
+
+.equipment-row__type {
+  font-size: 11px;
+  color: var(--accent-3);
+  font-weight: 600;
+}
+
+.equipment-row__desc {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.equipment-row__action {
+  grid-area: action;
+  justify-self: stretch;
+  margin-top: 2px;
+  font-size: 12px;
+  padding: 6px 10px;
+  text-align: center;
+  white-space: nowrap;
 }

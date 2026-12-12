@@ -43,6 +43,13 @@ window.GAME_DATA = {
   initialState: {
     location: "apartment",
     inventory: [],
+    equipment: {
+      outerwear: null,
+      clothing: null,
+      shoes: null,
+      bag: null,
+      accessory: null
+    },
     dialogue: null,
     flags: {
       tvAtHome: false
@@ -99,12 +106,14 @@ window.GAME_DATA = {
       orderType: null
     },
     uiTab: "quests",
+    characterTab: "profile",
     inventoryFilter: "all",
     controlsOpen: false,
     logOpen: false,
     lastVariant: {}
   },
   items: {},
+  equipment: {},
   character: {},
   locations: {},
   links: {},

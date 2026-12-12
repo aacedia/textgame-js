@@ -3,7 +3,8 @@
   Регистрирует методы в window.UI:
     renderSide, renderTabs, renderInventory, renderQuests,
     renderCharacterPanel.
-  Панель «Персонаж» — отдельное окно в правой колонке (не вкладка).
+  Панель «Персонаж» — отдельное окно в правой колонке с тремя вкладками:
+  «Персонаж», «Характеристики», «Экипировка».
   Зависит от window.UI.escapeHtml и window.UI.getHandlers.
   Должен подключаться после ui-core.js.
 */
@@ -183,13 +184,53 @@
     root.appendChild(ul);
   }
 
-  /* ---------- панель «Персонаж» ---------- */
+  /* ---------- панель «Персонаж» (3 вкладки) ---------- */
 
-  function renderCharacterPanel(info) {
+  function renderCharacterPanel(side) {
     const root = UI.$("character-content");
-    if (!root || !info) return;
-    root.replaceChildren();
+    const tabsRoot = UI.$("character-tabs");
+    if (!root || !side) return;
 
+    const activeTab = (side.characterTab === "stats" || side.characterTab === "equipment")
+      ? side.characterTab
+      : "profile";
+    const tabs = side.characterTabs || [
+      { id: "profile", label: "Персонаж" },
+      { id: "stats", label: "Характеристики" },
+      { id: "equipment", label: "Экипировка" }
+    ];
+
+    // Вкладки
+    if (tabsRoot) {
+      tabsRoot.replaceChildren();
+      tabs.forEach(tab => {
+        const b = document.createElement("button");
+        b.className = "tab" + (activeTab === tab.id ? " active" : "");
+        b.textContent = tab.label;
+        b.setAttribute("aria-pressed", activeTab === tab.id ? "true" : "false");
+        b.addEventListener("click", () => getHandlers().onCommand("character:tab:" + tab.id));
+        tabsRoot.appendChild(b);
+      });
+    }
+
+    // Контент
+    root.replaceChildren();
+    // Центрирование только для «Персонаж»; «Характеристики» и «Экипировка» — на всю ширину.
+    root.classList.toggle("character-content--profile", activeTab === "profile");
+
+    const info = side.character;
+    if (!info) return;
+
+    if (activeTab === "profile") {
+      renderCharacterProfile(root, info);
+    } else if (activeTab === "stats") {
+      renderCharacterStats(root, info);
+    } else {
+      renderCharacterEquipment(root, side.equipment);
+    }
+  }
+
+  function renderCharacterProfile(root, info) {
     // Аватар
     const hasAvatar = !!info.avatar;
     const avatarEl = document.createElement("div");
@@ -226,16 +267,112 @@
       root.appendChild(descEl);
     }
 
-    // Полоски характеристик
+    // Полоски
     if (Array.isArray(info.bars)) {
       root.appendChild(buildBars(info.bars));
     }
+  }
 
-    // Характеристики (charisma, vitality, intelligence, endurance, luck)
+  function renderCharacterStats(root, info) {
     if (Array.isArray(info.stats) && info.stats.length) {
       root.appendChild(buildStats(info.stats));
+    } else {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "Характеристики не заданы.";
+      root.appendChild(p);
     }
   }
+
+  function renderCharacterEquipment(root, content) {
+    if (!content) return;
+    const equipped = content.equipped || [];
+    const available = content.available || [];
+
+    // --- Надето ---
+    const eqHeading = document.createElement("div");
+    eqHeading.className = "equip-heading";
+    eqHeading.textContent = "Надето";
+    root.appendChild(eqHeading);
+
+    if (!equipped.length) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "Ничего не надето.";
+      root.appendChild(p);
+    } else {
+      const ul = document.createElement("ul");
+      ul.className = "equipment";
+      equipped.forEach(entry => {
+        ul.appendChild(buildEquipmentRow(entry, "unequip"));
+      });
+      root.appendChild(ul);
+    }
+
+    // --- Доступно ---
+    const avHeading = document.createElement("div");
+    avHeading.className = "equip-heading";
+    avHeading.textContent = "Доступно";
+    root.appendChild(avHeading);
+
+    if (!available.length) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "Нет предметов для надевания.";
+      root.appendChild(p);
+    } else {
+      const ul = document.createElement("ul");
+      ul.className = "equipment";
+      available.forEach(entry => {
+        ul.appendChild(buildEquipmentRow(entry, "equip"));
+      });
+      root.appendChild(ul);
+    }
+  }
+
+  function buildEquipmentRow(entry, action) {
+    const item = entry.item;
+    const li = document.createElement("li");
+    li.className = "equipment-row";
+
+    const iconHtml = item.iconImage
+      ? `<img class="equipment-row__icon-img" src="${escapeHtml(item.iconImage)}" alt="">`
+      : escapeHtml(item.icon || "◆");
+
+    const actionLabel = action === "equip" ? "Надеть" : "Снять";
+    const actionData = action === "equip"
+      ? `data-equip="${escapeHtml(item.id)}"`
+      : `data-unequip="${escapeHtml(entry.slotId)}"`;
+
+    li.innerHTML =
+      `<span class="equipment-row__icon" aria-hidden="true">${iconHtml}</span>` +
+      `<span class="equipment-row__body">` +
+      `<span class="equipment-row__title">${escapeHtml(item.name)}</span>` +
+      `<span class="equipment-row__type">${escapeHtml(entry.slotLabel || "")}</span>` +
+      `<span class="equipment-row__desc">${escapeHtml(item.description || "")}</span>` +
+      `</span>` +
+      `<button class="equipment-row__action" ${actionData}>${actionLabel}</button>`;
+
+    const img = li.querySelector(".equipment-row__icon-img");
+    if (img) {
+      img.onerror = () => { img.parentElement.textContent = item.icon || "◆"; };
+    }
+
+    const btn = li.querySelector(".equipment-row__action");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        if (action === "equip") {
+          getHandlers().onCommand("equip:" + item.id);
+        } else {
+          getHandlers().onCommand("unequip:" + entry.slotId);
+        }
+      });
+    }
+
+    return li;
+  }
+
+  /* ---------- полоски и характеристики ---------- */
 
   function buildBars(bars) {
     const wrap = document.createElement("div");
@@ -278,11 +415,6 @@
   function buildStats(stats) {
     const wrap = document.createElement("div");
     wrap.className = "character-stats";
-
-    const heading = document.createElement("div");
-    heading.className = "character-stats__heading";
-    heading.textContent = "Характеристики";
-    wrap.appendChild(heading);
 
     const list = document.createElement("div");
     list.className = "character-stats__list";

@@ -106,12 +106,13 @@
           </section>
         </div>
       </main>
-      <!-- Правая колонка: персонаж -->
+      <!-- Правая колонка: персонаж (вкладки «Персонаж» / «Характеристики» / «Экипировка») -->
       <aside class="side-right">
         <div class="side-top">
           <section class="panel">
             <div class="heading-base">Персонаж</div>
-            <div class="character-panel" id="character-content"></div>
+            <div class="tabs" id="character-tabs"></div>
+            <div class="tabcontent" id="character-content"></div>
           </section>
         </div>
       </aside>
@@ -175,11 +176,12 @@
   <script src="js/data/stats.js"></script>
   <script src="js/data/magic-effects.js"></script>
   <script src="js/data/spells.js"></script>
+  <script src="js/data/equipment-slots.js"></script>
+  <script src="js/data/equipment.js"></script>
   <script src="js/data/character.js"></script>
   <script src="js/data/tracks.js"></script>
   <script src="js/data/items.js"></script>
   <script src="js/data/quests.js"></script>
-  <!-- Диалоги и локации независимы: алфавитный порядок упрощает поиск файлов. -->
   <script src="js/data/dialogues/hinako.js"></script>
   <script src="js/data/dialogues/hitori.js"></script>
   <script src="js/data/dialogues/niko.js"></script>
@@ -221,7 +223,6 @@
   <script src="js/ui/ui-gameover.js"></script>
   <script src="js/ui/ui-dialogue.js"></script>
   <script src="js/ui/ui-dialog.js"></script>
-  <!-- уже существующие: -->
   <script src="js/ui/ui-side.js"></script>
   <script src="js/ui/ui-controls.js"></script>
   <script src="js/ui/ui-drawer.js"></script>
@@ -231,6 +232,7 @@
   <script src="js/game/game-state.js"></script>
   <script src="js/game/game-viewmodel-quests.js"></script>
   <script src="js/game/game-viewmodel-inventory.js"></script>
+  <script src="js/game/game-viewmodel-equipment.js"></script>
   <script src="js/game/game-viewmodel-character.js"></script>
   <script src="js/game/game-viewmodel-dialogue.js"></script>
   <script src="js/game/game-viewmodel.js"></script>

@@ -1,8 +1,8 @@
 /*
   Сборка view-модели. Только чтение состояния.
 
-  «Умеренный» вариант: квесты, инвентарь, персонаж и диалог вынесены
-  в отдельные game-viewmodel-*.js. Здесь остаются:
+  «Умеренный» вариант: квесты, инвентарь, экипировка, персонаж и диалог
+  вынесены в отдельные game-viewmodel-*.js. Здесь остаются:
     - buildViewModel (диспетчер),
     - buildStatusVM,
     - buildLocationVM + buildSurvivalIconsVM + interpolate,
@@ -20,10 +20,15 @@
     Game.buildSideContentVM()
 
   Вынесенные (регистрируются в соседних файлах):
-    Game.buildQuestsVM()    — game-viewmodel-quests.js
-    Game.buildInventoryVM() — game-viewmodel-inventory.js
-    Game.buildCharacterVM() — game-viewmodel-character.js
-    Game.buildDialogueVM()  — game-viewmodel-dialogue.js
+    Game.buildQuestsVM()     — game-viewmodel-quests.js
+    Game.buildInventoryVM()  — game-viewmodel-inventory.js
+    Game.buildEquipmentVM()  — game-viewmodel-equipment.js
+    Game.buildCharacterVM()  — game-viewmodel-character.js
+    Game.buildDialogueVM()   — game-viewmodel-dialogue.js
+
+  В buildViewModel:
+    side       — левая колонка: вкладки «Задания» / «Инвентарь» + character
+    equipment  — правая колонка: панель «Экипировка» (отдельно от side)
 
   Подключается после game-state.js и всех game-viewmodel-*.js,
   до game-actions.js (там buildViewModel не используется, но порядок такой же)
@@ -44,13 +49,15 @@ window.Game = window.Game || {};
   function buildViewModel() {
     const state = Game.getState();
     const loc = GAME_DATA.locations[state.location];
+    const side = buildSideVM();
     return {
       status: buildStatusVM(),
       location: buildLocationVM(loc),
       info: buildInfoVM(),
       actions: buildActionsVM(loc),
       log: Game.getLog().slice(0, Game.LOG_LIMIT),
-      side: buildSideVM(),
+      side,
+      equipment: side.equipment,
       controlsOpen: !!state.controlsOpen,
       logOpen: !!state.logOpen,
       gameOver: !!state.gameOver,
@@ -313,6 +320,9 @@ window.Game = window.Game || {};
 
   function buildSideVM() {
     const state = Game.getState();
+    const charTab = (state.characterTab === "stats" || state.characterTab === "equipment")
+      ? state.characterTab
+      : "profile";
     return {
       activeTab: state.uiTab,
       tabs: [
@@ -320,9 +330,18 @@ window.Game = window.Game || {};
         { id: "inventory", label: "Инвентарь" }
       ],
       content: buildSideContentVM(),
+      characterTab: charTab,
+      characterTabs: [
+        { id: "profile", label: "Персонаж" },
+        { id: "stats", label: "Характеристики" },
+        { id: "equipment", label: "Экипировка" }
+      ],
       character: (typeof Game.buildCharacterVM === "function")
         ? Game.buildCharacterVM()
-        : { name: "Студент", avatar: "", avatarAlt: "Студент", description: "", bars: [] }
+        : { name: "Студент", avatar: "", avatarAlt: "Студент", description: "", bars: [], stats: [] },
+      equipment: (typeof Game.buildEquipmentVM === "function")
+        ? Game.buildEquipmentVM()
+        : { type: "equipment", equipped: [], available: [] }
     };
   }
 

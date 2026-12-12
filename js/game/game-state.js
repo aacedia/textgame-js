@@ -45,6 +45,8 @@ window.Game = window.Game || {};
     if (!base.streakAction) base.streakAction = null;
     if (base.streakCount == null) base.streakCount = 0;
 
+    // Гарантируем наличие stats (для старых initialState без этого поля).
+    // Значения base — из GAME_DATA.statsDefaults (заполняется в stats.js).
     if (!base.stats || typeof base.stats !== "object") {
       base.stats = { base: {}, equipment: [], effects: [] };
     }
@@ -59,6 +61,24 @@ window.Game = window.Game || {};
     });
     if (!Array.isArray(base.stats.equipment)) base.stats.equipment = [];
     if (!Array.isArray(base.stats.effects)) base.stats.effects = [];
+
+    // Гарантируем наличие equipment (слот → id | null).
+    // Слоты — из GAME_DATA.equipmentSlots (js/data/equipment-slots.js).
+    if (!base.equipment || typeof base.equipment !== "object") {
+      base.equipment = {};
+    }
+    const slots = GAME_DATA.equipmentSlots || [];
+    slots.forEach(slot => {
+      if (base.equipment[slot.id] === undefined) {
+        base.equipment[slot.id] = null;
+      }
+    });
+
+    // Вкладка правой панели «Персонаж»: profile | stats | equipment.
+    const validCharTabs = ["profile", "stats", "equipment"];
+    if (!validCharTabs.includes(base.characterTab)) {
+      base.characterTab = "profile";
+    }
 
     const s = (window.Settings) ? window.Settings.read() : null;
     base.needsEnabled = s ? s.needsEnabled === true : false;

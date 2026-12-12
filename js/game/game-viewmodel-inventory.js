@@ -98,16 +98,41 @@ window.Game = window.Game || {};
             items.unshift(virtualMoney);
         }
 
+        // Считаем количество по категориям (без учёта текущего фильтра),
+        // чтобы скрыть пустые фильтры.
+        const categoryCounts = {
+            all: 0,
+            consumable: 0,
+            electronics: 0,
+            other: 0
+        };
+
+        state.inventory.forEach(id => {
+            const item = GAME_DATA.items[id];
+            if (!item) return;
+            categoryCounts.all += 1;
+            if (item.consumable) categoryCounts.consumable += 1;
+            if (item.electronics) categoryCounts.electronics += 1;
+            if (!item.consumable && !item.electronics) categoryCounts.other += 1;
+        });
+
+        if (state.variables.money > 0) {
+            categoryCounts.all += 1;
+            categoryCounts.other += 1;
+        }
+
+        const filters = [
+            { id: "all", label: "Все" },
+            { id: "consumable", label: "Расходуемые" },
+            { id: "electronics", label: "Электроника" },
+            { id: "other", label: "Прочее" }
+        ].filter(f => f.id === "all" || categoryCounts[f.id] > 0);
+
         return {
             type: "inventory",
             items,
             filter,
-            filters: [
-                { id: "all", label: "Все" },
-                { id: "consumable", label: "Расходуемые" },
-                { id: "electronics", label: "Электроника" },
-                { id: "other", label: "Прочее" }
-            ]
+            filters
         };
     }
 

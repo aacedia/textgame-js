@@ -4,7 +4,8 @@
   Поддерживаемые команды:
     time <минуты>            — сдвинуть время (может перейти на следующий день);
     relation <npcId> <value> — установить отношение с NPC (0..100);
-    additem <itemId> <N>     — добавить N предметов;
+    additem <itemId> <N>     — добавить N предметов (из GAME_DATA.items
+                               или GAME_DATA.equipment);
     additem F <N>            — добавить N денег (F — код валюты).
 
   Регистрирует в window.Game:
@@ -73,8 +74,8 @@ window.Game = window.Game || {};
             return;
         }
 
-        // additem <itemId|F> <amount>
-        const addMatch = text.match(/^additem\s+(\S+)\s+(\d+)$/i);
+        // additem <itemId|F> [amount] — количество опционально, по умолчанию 1.
+        const addMatch = text.match(/^additem\s+(\S+)(?:\s+(\d+))?$/i);
         if (!addMatch) {
             UI.showDialog(
                 "Чит-код",
@@ -85,7 +86,10 @@ window.Game = window.Game || {};
         }
 
         const id = addMatch[1];
-        const amount = Math.max(1, Number(addMatch[2]) || 0);
+        // Если количество не указано (addMatch[2] === undefined) — 1.
+        const amount = addMatch[2] !== undefined
+            ? Math.max(1, Number(addMatch[2]) || 1)
+            : 1;
 
         // F — код валюты.
         if (id === "F" || id === "f") {
@@ -99,17 +103,39 @@ window.Game = window.Game || {};
             return;
         }
 
-        // Иначе — предмет из GAME_DATA.items.
-        if (!GAME_DATA.items[id]) {
+        // Иначе — предмет из GAME_DATA.items или GAME_DATA.equipment.
+        const isItem = !!GAME_DATA.items[id];
+        const isEquip = !!(GAME_DATA.equipment && GAME_DATA.equipment[id]);
+        if (!isItem && !isEquip) {
             UI.showDialog("Чит-код", `Неизвестный предмет: ${id}`, [{ label: "Закрыть", primary: true }]);
             return;
+        }
+        const displayName = isItem
+            ? GAME_DATA.items[id].name
+            : GAME_DATA.equipment[id].name;
+
+        // Экипировка уникальна: нельзя иметь два одинаковых предмета
+        // (ни в инвентаре, ни надетым). Расходники — можно стекать.
+        if (isEquip) {
+            const inInventory = state.inventory.includes(id);
+            const equippedIds = Object.values(state.equipment || {}).filter(Boolean);
+            const isEquipped = equippedIds.includes(id);
+            if (inInventory || isEquipped) {
+                const where = isEquipped ? "надет" : "в инвентаре";
+                UI.showDialog(
+                    "Чит-код",
+                    `«${displayName}» уже ${where}. Экипировка уникальна.`,
+                    [{ label: "ОК", primary: true }]
+                );
+                return;
+            }
         }
 
         const inventory = [...state.inventory];
         for (let i = 0; i < amount; i++) inventory.push(id);
         Game.patchState({ inventory });
-        Game.pushLog([`Чит: получено ${amount} × ${GAME_DATA.items[id].name}`]);
-        UI.showDialog("Чит-код", `Добавлено ${amount} × ${GAME_DATA.items[id].name}.`, [{ label: "ОК", primary: true }]);
+        Game.pushLog([`Чит: получено ${amount} × ${displayName}`]);
+        UI.showDialog("Чит-код", `Добавлено ${amount} × ${displayName}.`, [{ label: "ОК", primary: true }]);
         Game.render();
     }
 

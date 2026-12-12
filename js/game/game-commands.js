@@ -120,6 +120,24 @@ window.Game = window.Game || {};
       return;
     }
 
+    if (command.startsWith("equip:")) {
+      equipItem(command.slice("equip:".length));
+      return;
+    }
+    if (command.startsWith("unequip:")) {
+      unequipSlot(command.slice("unequip:".length));
+      return;
+    }
+
+    if (command.startsWith("character:tab:")) {
+      const tab = command.slice("character:tab:".length);
+      if (tab === "profile" || tab === "stats" || tab === "equipment") {
+        Game.patchState({ characterTab: tab });
+        Game.render();
+      }
+      return;
+    }
+
     switch (command) {
       case "save": if (typeof Game.saveGame === "function") Game.saveGame(); break;
       case "load": if (typeof Game.loadGame === "function") Game.loadGame(); break;
@@ -226,6 +244,53 @@ window.Game = window.Game || {};
       help.body,
       [{ label: "Понятно", primary: true }]
     );
+  }
+
+  function equipItem(itemId) {
+    const state = Game.getState();
+    const item = GAME_DATA.equipment[itemId];
+    if (!item || !item.equipSlot) return;
+    if (!state.inventory.includes(itemId)) return;
+
+    const slotId = item.equipSlot;
+    if (!GAME_DATA.equipmentSlots.some(s => s.id === slotId)) return;
+
+    // Если в слоте уже что-то надето — возвращаем в инвентарь.
+    const current = state.equipment && state.equipment[slotId];
+    const inv = [...state.inventory];
+    if (current && !inv.includes(current)) {
+      inv.push(current);
+    }
+
+    // Убираем ровно один экземпляр itemId из инвентаря.
+    // (filter удалял все вхождения — при дубликатах терялись.)
+    const nextInv = [...inv];
+    const idx = nextInv.indexOf(itemId);
+    if (idx !== -1) nextInv.splice(idx, 1);
+
+    Game.patchState({
+      inventory: nextInv,
+      equipment: { ...(state.equipment || {}), [slotId]: itemId }
+    });
+    Game.pushLog([`Надето: ${item.name}`]);
+    Game.render();
+  }
+
+  function unequipSlot(slotId) {
+    const state = Game.getState();
+    if (!state.equipment || !state.equipment[slotId]) return;
+    const itemId = state.equipment[slotId];
+    const item = GAME_DATA.equipment[itemId];
+
+    const inv = [...state.inventory];
+    if (!inv.includes(itemId)) inv.push(itemId);
+
+    Game.patchState({
+      inventory: inv,
+      equipment: { ...state.equipment, [slotId]: null }
+    });
+    Game.pushLog([`Снято: ${item ? item.name : itemId}`]);
+    Game.render();
   }
 
   /* ---------- экспорт ---------- */

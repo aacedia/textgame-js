@@ -27,7 +27,8 @@
     closeSettingsDialog          — ui-settings.js
     renderSide, renderTabs,
     renderInventory, renderQuests,
-    renderCharacterPanel         — ui-side.js
+    renderCharacterPanel,
+    renderEquipmentPanel         — ui-side.js
     renderControls               — ui-controls.js
     initDrawer, initDrawers,
     initDrawerSwipe              — ui-drawer.js
@@ -155,7 +156,7 @@ window.UI = (() => {
     if (typeof UI.renderInfo === "function") UI.renderInfo(vm.info);
     if (typeof UI.renderActions === "function") UI.renderActions(vm.actions);
     if (typeof UI.renderLog === "function") UI.renderLog(vm.log, vm.logOpen);
-    if (typeof UI.renderCharacterPanel === "function") UI.renderCharacterPanel(vm.side.character);
+    if (typeof UI.renderCharacterPanel === "function") UI.renderCharacterPanel(vm.side);
     if (typeof UI.renderSide === "function") UI.renderSide(vm.side);
     if (typeof UI.renderControls === "function") UI.renderControls(vm.controlsOpen);
     if (typeof UI.renderGameOver === "function") UI.renderGameOver(vm.gameOver);
