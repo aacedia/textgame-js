@@ -30,7 +30,6 @@
         if (window.Settings) return window.Settings.read();
         return {
             needsEnabled: false,
-            scrollClickEnabled: false,
             showLinkActions: true,
             avatar: "hero",
             playerName: ""

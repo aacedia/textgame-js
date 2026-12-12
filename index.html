@@ -27,7 +27,7 @@
       <!-- Левая колонка: управление (сверху) + вкладки (задания/инвентарь) -->
       <aside class="side">
         <!-- Верхняя часть: управление, свёрнуто по умолчанию -->
-        <div class="side-bottom" data-wheel-click>
+        <div class="side-bottom">
           <section class="panel">
             <button type="button" class="heading-base heading--toggle" id="controls-toggle" aria-expanded="false"
               aria-controls="controls-content">
@@ -49,7 +49,7 @@
           </section>
         </div>
         <!-- Нижняя часть: вкладки (задания/инвентарь), растягивается и скроллится -->
-        <div class="side-top" data-wheel-click>
+        <div class="side-top">
           <section class="panel">
             <div class="tabs" id="tabs"></div>
             <div class="tabcontent" id="side-content"></div>
@@ -74,7 +74,7 @@
               </button>
             </div>
             <div class="location-notice" id="location-notice" hidden></div>
-            <div class="description" id="description" aria-live="polite" data-wheel-click></div>
+            <div class="description" id="description" aria-live="polite"></div>
             <figure class="location-image" id="location-image" hidden>
               <img id="location-image-img" alt="">
               <figcaption id="location-image-caption"></figcaption>
@@ -92,9 +92,9 @@
               <span class="status-slot" id="actions-status"></span>
             </div>
             <div class="actions-links" id="actions-links" hidden></div>
-            <div class="actions" id="actions" data-wheel-click></div>
+            <div class="actions" id="actions"></div>
           </section>
-          <section class="panel" data-wheel-click>
+          <section class="panel">
             <button type="button" class="heading-base heading--toggle" id="log-toggle" aria-expanded="false"
               aria-controls="log-body">
               <span class="heading-label">История событий</span>
@@ -128,7 +128,7 @@
   </div>
   <!-- Скрытый input для импорта сохранения из файла -->
   <input type="file" id="import-file-input" accept="application/json,.json" hidden>
-  <dialog id="dialog" data-wheel-click>
+  <dialog id="dialog">
     <div class="dialoghead" id="dialog-title"></div>
     <div class="dialogbody" id="dialog-body"></div>
     <div class="dialogactions" id="dialog-actions"></div>
@@ -170,7 +170,7 @@
       </div>
     </div>
     <div class="dialogbody" id="dialogue-body"></div>
-    <div class="dialogactions dialogue-choices" id="dialogue-actions" data-wheel-click></div>
+    <div class="dialogactions dialogue-choices" id="dialogue-actions"></div>
   </dialog>
   <script src="js/data/data.js"></script>
   <script src="js/data/stats.js"></script>
@@ -225,7 +225,6 @@
   <script src="js/ui/ui-side.js"></script>
   <script src="js/ui/ui-controls.js"></script>
   <script src="js/ui/ui-drawer.js"></script>
-  <script src="js/ui/ui-wheel-click.js"></script>
   <script src="js/ui/ui-mainmenu.js"></script>
   <script src="js/ui/ui.js"></script>
   <script src="js/game/game-state.js"></script>

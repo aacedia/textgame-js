@@ -69,7 +69,7 @@ SKIP_DIRS = {
     "dist", "build", ".idea", ".vscode",
     ".next", ".nuxt", "target", "bin", "obj",
     "assets",
-    OUT_DIR_NAME,  # temp/ — не сканируем (там наши же выходные файлы)
+    OUT_DIR_NAME,
 }
 
 DEFAULT_OUTPUT_NAMES = (
@@ -100,14 +100,20 @@ SKIP_FILE_PATTERNS = (
     re.compile(r"^out-all-\d+\.txt$", re.IGNORECASE),
 )
 
-DEFAULT_MENTION_ONLY = {"js/data/tracks.js"}
+# tracks.js удалён из проекта — упоминать больше нечего.
+DEFAULT_MENTION_ONLY = set()
 
 PRIORITY = {
     "index.html": 0,
+    # rules
     "js/rules/rules.js": 10,
     "js/rules/rules-conditions.js": 11,
     "js/rules/rules-effects.js": 12,
+    "js/rules/rules-stats.js": 13,
+    "js/rules/rules-magic.js": 14,
+    # save
     "js/save/save.js": 20,
+    # game (движок)
     "js/game/game.js": 30,
     "js/game/game-state.js": 31,
     "js/game/game-viewmodel.js": 32,
@@ -115,13 +121,17 @@ PRIORITY = {
     "js/game/game-viewmodel-inventory.js": 34,
     "js/game/game-viewmodel-character.js": 35,
     "js/game/game-viewmodel-dialogue.js": 36,
-    "js/game/game-actions.js": 37,
-    "js/game/game-commands.js": 38,
-    "js/game/game-cheats.js": 39,
-    "js/game/game-dialogue.js": 40,
-    "js/game/game-save.js": 41,
+    "js/game/game-viewmodel-equipment.js": 37,
+    "js/game/game-actions.js": 38,
+    "js/game/game-commands.js": 39,
+    "js/game/game-cheats.js": 40,
+    "js/game/game-dialogue.js": 41,
+    "js/game/game-save.js": 42,
+    # mechanics
     "js/mechanics/grading.js": 45,
     "js/mechanics/stipend.js": 46,
+    "js/mechanics/magic.js": 47,
+    # ui
     "js/ui/ui-core.js": 50,
     "js/ui/ui.js": 51,
     "js/ui/ui-theme.js": 52,
@@ -138,13 +148,20 @@ PRIORITY = {
     "js/ui/ui-controls.js": 71,
     "js/ui/ui-drawer.js": 72,
     "js/ui/ui-mainmenu.js": 73,
-    "js/ui/ui-wheel-click.js": 74,
+    # settings
     "js/settings/settings.js": 80,
+    # data
     "js/data/data.js": 90,
     "js/data/data-validation.js": 91,
     "js/data/character.js": 92,
     "js/data/items.js": 93,
     "js/data/quests.js": 94,
+    "js/data/stats.js": 95,
+    "js/data/magic-effects.js": 96,
+    "js/data/spells.js": 97,
+    "js/data/equipment-slots.js": 98,
+    "js/data/equipment.js": 99,
+    # css
     "css/styles-base.css": 200,
     "css/styles-location.css": 201,
     "css/styles-actions.css": 202,
@@ -165,6 +182,8 @@ CORE_FILES = {
     "js/rules/rules.js",
     "js/rules/rules-conditions.js",
     "js/rules/rules-effects.js",
+    "js/rules/rules-stats.js",
+    "js/rules/rules-magic.js",
     "js/save/save.js",
     "js/game/game.js",
     "js/game/game-state.js",
@@ -173,6 +192,7 @@ CORE_FILES = {
     "js/game/game-viewmodel-inventory.js",
     "js/game/game-viewmodel-character.js",
     "js/game/game-viewmodel-dialogue.js",
+    "js/game/game-viewmodel-equipment.js",
     "js/game/game-actions.js",
     "js/game/game-commands.js",
     "js/game/game-cheats.js",
@@ -189,7 +209,6 @@ UI_EXTRA_FILES = {
     "js/ui/ui-controls.js",
     "js/ui/ui-drawer.js",
     "js/ui/ui-mainmenu.js",
-    "js/ui/ui-wheel-click.js",
     "js/ui/ui-theme.js",
     "js/ui/ui-status.js",
     "js/ui/ui-log.js",
@@ -207,11 +226,17 @@ CONTENT_DATA_FILES = {
     "js/data/data-validation.js",
     "js/data/items.js",
     "js/data/quests.js",
+    "js/data/stats.js",
+    "js/data/magic-effects.js",
+    "js/data/spells.js",
+    "js/data/equipment-slots.js",
+    "js/data/equipment.js",
 }
 
 MECHANICS_FILES = {
     "js/mechanics/grading.js",
     "js/mechanics/stipend.js",
+    "js/mechanics/magic.js",
 }
 
 DIALOGUES_PART_1 = {
@@ -231,7 +256,8 @@ DOCS_FILES = {"README.md", "TESTING.md", ".gitignore"}
 BUNDLE_SPECS = (
     (
         "out-core.txt",
-        "CORE — каркас: правила, сохранение, движок, view-модель, базовый UI, data.js, settings",
+        "CORE — каркас: правила (вкл. stats, magic), сохранение, движок, "
+        "view-модель (вкл. equipment), базовый UI, data.js, settings",
         "core",
     ),
     (
@@ -261,12 +287,13 @@ BUNDLE_SPECS = (
     ),
     (
         "out-content-data.txt",
-        "CONTENT: DATA — character, validation, items, quests",
+        "CONTENT: DATA — character, validation, items, quests, "
+        "stats, magic-effects, spells, equipment-slots, equipment",
         "content-data",
     ),
     (
         "out-mechanics.txt",
-        "MECHANICS — игровые механики (стипендия, оценки)",
+        "MECHANICS — игровые механики (стипендия, оценки, magic)",
         "mechanics",
     ),
     (
@@ -353,7 +380,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--mention-only", action="append", default=None, metavar="REL_PATH",
                         help="добавить путь в список упоминаемых, но не читаемых файлов; можно повторять")
     parser.add_argument("--no-default-mentions", action="store_true",
-                        help="не добавлять стандартный MENTION_ONLY (tracks.js)")
+                        help="не добавлять стандартный MENTION_ONLY")
     parser.add_argument("--dry-run", action="store_true",
                         help="показать состав сборок и статистику, не записывая файлы")
     parser.add_argument("--quiet", action="store_true",
@@ -370,11 +397,6 @@ def parse_args() -> argparse.Namespace:
 
 
 def resolve_out_dir(project_path: Path, out_dir_arg: str | None) -> Path:
-    """
-    Возвращает каталог для результатов.
-      - если --out-dir задан — берём его (абсолютный или относительный к cwd);
-      - иначе — <project>/<OUT_DIR_NAME> (по умолчанию <project>/temp).
-    """
     if out_dir_arg:
         return Path(out_dir_arg).expanduser().resolve()
     return (project_path / OUT_DIR_NAME).resolve()

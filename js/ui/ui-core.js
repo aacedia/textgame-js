@@ -32,7 +32,6 @@
     renderControls               — ui-controls.js
     initDrawer, initDrawers,
     initDrawerSwipe              — ui-drawer.js
-    initWheelClick               — ui-wheel-click.js
     showMainMenu, hideMainMenu,
     renderMainMenu,
     setMainMenuHandlers          — ui-mainmenu.js
